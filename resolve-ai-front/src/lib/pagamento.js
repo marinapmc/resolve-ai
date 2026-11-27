@@ -1,7 +1,7 @@
 // Regras do pagamento (sem React): máscaras, validações e cálculo de parcelas.
 
-export const TAXA_PLATAFORMA = 8; // R$, valor fixo por pedido
-export const MAX_PARCELAS = 3;    // "em até 3x sem juros"
+// A taxa da plataforma e o máximo de parcelas vêm da API (GET /api/pagamento/config).
+export const MAX_PARCELAS = 3; // padrão, caso a API não informe
 
 const soDigitos = (v) => v.replace(/\D/g, "");
 
@@ -82,5 +82,5 @@ export function validarCartao(c) {
 }
 
 // Parcelas sem juros: [{ n: 1, valor: 98 }, { n: 2, valor: 49 }, ...]
-export const calcularParcelas = (total) =>
-  Array.from({ length: MAX_PARCELAS }, (_, i) => ({ n: i + 1, valor: total / (i + 1) }));
+export const calcularParcelas = (total, maxParcelas = MAX_PARCELAS) =>
+  Array.from({ length: maxParcelas }, (_, i) => ({ n: i + 1, valor: total / (i + 1) }));

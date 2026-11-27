@@ -1,23 +1,18 @@
-// Lógica pura (sem React) da busca no catálogo: recebe a lista, os filtros
-// e a ordenação, e devolve uma NOVA lista. Por ser uma função pura,
-// é fácil de testar e de reaproveitar quando os dados vierem de uma API.
-
-import { CATEGORIAS } from "../data/profissionais.js";
+// Estado dos filtros do catálogo. A busca em si roda na API (GET /api/profissionais);
+// aqui ficam só os valores iniciais, a conversão para query string e o autocomplete.
 
 // Remove acentos e põe em minúsculas, para "eletrica" achar "Elétrica".
 export const normalizar = (texto) =>
   texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-// Quebra um texto em palavras normalizadas: "Jardim Paulistano" -> ["jardim", "paulistano"]
-const palavras = (texto) => normalizar(texto).split(/[^a-z0-9]+/).filter(Boolean);
-
 // Sugestões de profissão para o que o usuário está digitando: as profissões
 // cujo nome CONTÉM as letras digitadas ("ist" -> Eletricista, Diarista).
-// Sem sinônimos nem contextos relacionados: só o nome da profissão.
-export function sugerirCategorias(texto) {
+// Roda localmente sobre a lista vinda de GET /api/categorias, para não fazer
+// uma requisição a cada tecla.
+export function sugerirCategorias(categorias, texto) {
   const t = normalizar(texto);
   if (!t) return [];
-  return CATEGORIAS.filter((categoria) => normalizar(categoria).includes(t));
+  return categorias.filter((categoria) => normalizar(categoria).includes(t));
 }
 
 export const FILTROS_INICIAIS = {
@@ -35,34 +30,17 @@ export const ORDENACOES = {
   distancia: "Mais próximos",
 };
 
-const comparadores = {
-  nota: (a, b) => b.nota - a.nota || b.avaliacoes - a.avaliacoes,
-  preco: (a, b) => a.precoBase - b.precoBase,
-  distancia: (a, b) => a.distanciaKm - b.distanciaKm,
-};
-
-export function filtrarProfissionais(lista, termo, filtros, ordenacao) {
-  const tokens = palavras(termo);
-  const min = filtros.precoMin === "" ? null : Number(filtros.precoMin);
-  const max = filtros.precoMax === "" ? null : Number(filtros.precoMax);
-
-  return lista
-    .filter((p) => {
-      if (tokens.length) {
-        // Cada palavra digitada precisa COMEÇAR alguma palavra do nome, bairro ou profissão.
-        const alvo = [...palavras(`${p.nome} ${p.bairro}`), ...palavras(p.categoria)];
-        if (!tokens.every((tk) => alvo.some((w) => w.startsWith(tk)))) return false;
-      }
-      if (filtros.categorias.length && !filtros.categorias.includes(p.categoria)) return false;
-      if (min !== null && p.precoBase < min) return false;
-      if (max !== null && p.precoBase > max) return false;
-      if (filtros.notaMin !== null && p.nota < filtros.notaMin) return false;
-      if (filtros.distanciaMax !== null && p.distanciaKm > filtros.distanciaMax) return false;
-      if (filtros.atendimento.length && !p.atendimento.some((a) => filtros.atendimento.includes(a))) return false;
-      return true;
-    })
-    .sort(comparadores[ordenacao]);
-}
+// Filtros da tela -> parâmetros de GET /api/profissionais
+export const paramsDaBusca = (termo, f, ordenacao) => ({
+  q: termo.trim(),
+  categorias: f.categorias,
+  precoMin: f.precoMin,
+  precoMax: f.precoMax,
+  notaMin: f.notaMin,
+  distanciaMax: f.distanciaMax,
+  atendimento: f.atendimento,
+  ordenacao,
+});
 
 // Quantos filtros estão ativos (para mostrar o contador no botão "Filtros").
 export function contarFiltros(f) {

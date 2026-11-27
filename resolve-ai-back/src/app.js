@@ -17,8 +17,16 @@ app.use((req, res) => {
 
 // Tratamento de erros genérico
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ erro: err.message || "Erro interno do servidor" });
+  // JSON malformado no corpo da requisição
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ erro: "JSON inválido no corpo da requisição." });
+  }
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({
+    erro: status >= 500 ? "Erro interno do servidor" : err.message,
+    ...(err.campos && { campos: err.campos }),
+  });
 });
 
 export default app;

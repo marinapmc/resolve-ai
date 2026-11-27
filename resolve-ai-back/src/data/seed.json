@@ -1,0 +1,222 @@
+{
+  "_comentario": "Dados iniciais. Rode `npm run seed` para (re)gerar src/data/db.json a partir deste arquivo. Datas no formato \"+N\"/\"-N\" são relativas a hoje (em dias). Senhas são gravadas com hash no db.json.",
+  "config": {
+    "cidade": "São Carlos, SP",
+    "taxaPlataforma": 8,
+    "maxParcelas": 3,
+    "horarios": ["08:00", "10:30", "13:00", "15:30", "17:00", "18:30"],
+    "minutosParaResponder": 30
+  },
+  "categorias": ["Eletricista", "Encanador", "Diarista", "Pintor", "Jardinagem"],
+  "pluralCategoria": {
+    "Eletricista": "Eletricistas",
+    "Encanador": "Encanadores",
+    "Diarista": "Diaristas",
+    "Pintor": "Pintores",
+    "Jardinagem": "Profissionais de jardinagem"
+  },
+  "atendimentos": {
+    "domicilio": "Atendimento a domicílio",
+    "local": "Retirada / local do prestador",
+    "remoto": "Atendimento remoto"
+  },
+  "profissionais": [
+    {
+      "id": 1, "nome": "Rafael Mendes", "categoria": "Eletricista", "nota": 4.9, "avaliacoes": 212,
+      "distanciaKm": 1.8, "bairro": "Jardim Paulistano", "precoBase": 90, "atendimento": ["domicilio", "remoto"],
+      "descricao": "Eletricista residencial e predial. Especialista em quadros de distribuição e instalações novas.",
+      "sobre": "Sou eletricista há mais de 12 anos, formado técnico em eletrotécnica, com foco em instalações residenciais e prediais. Atendo desde pequenos reparos até reformas completas de quadro de distribuição, sempre priorizando segurança e conformidade com as normas da ABNT. Trabalho com orçamento sem compromisso e nota fiscal.",
+      "verificado": true, "chamadosConcluidos": 340, "tempoRespostaMin": 15
+    },
+    {
+      "id": 2, "nome": "Fernanda Duarte", "categoria": "Eletricista", "nota": 4.8, "avaliacoes": 150,
+      "distanciaKm": 2.4, "bairro": "Vila Nery", "precoBase": 80, "atendimento": ["domicilio"],
+      "descricao": "Atendimento residencial rápido, orçamento sem compromisso e garantia de 90 dias no serviço.",
+      "verificado": true, "chamadosConcluidos": 198, "tempoRespostaMin": 20
+    },
+    {
+      "id": 3, "nome": "Diego Ramos", "categoria": "Eletricista", "nota": 4.6, "avaliacoes": 89,
+      "distanciaKm": 3.1, "bairro": "Centro", "precoBase": 75, "atendimento": ["domicilio", "local"],
+      "descricao": "Instalações elétricas, troca de disjuntores e manutenção preventiva. Atendimento em até 24h.",
+      "chamadosConcluidos": 120, "tempoRespostaMin": 30
+    },
+    {
+      "id": 4, "nome": "Patrícia Nogueira", "categoria": "Eletricista", "nota": 4.9, "avaliacoes": 301,
+      "distanciaKm": 4.0, "bairro": "Cidade Aracy", "precoBase": 110, "atendimento": ["domicilio", "remoto"],
+      "descricao": "Mais de 10 anos de experiência. Especialista em automação residencial e iluminação.",
+      "verificado": true, "chamadosConcluidos": 410, "tempoRespostaMin": 10
+    },
+    {
+      "id": 5, "nome": "Bruno Castro", "categoria": "Eletricista", "nota": 4.5, "avaliacoes": 64,
+      "distanciaKm": 4.7, "bairro": "Vila Prado", "precoBase": 85, "atendimento": ["domicilio"],
+      "descricao": "Atendimento comercial e residencial. Disponível também aos finais de semana.",
+      "chamadosConcluidos": 80, "tempoRespostaMin": 25
+    },
+    {
+      "id": 6, "nome": "Otávio Lima", "categoria": "Eletricista", "nota": 4.4, "avaliacoes": 41,
+      "distanciaKm": 5.2, "bairro": "Santa Felícia", "precoBase": 70, "atendimento": ["domicilio", "local"],
+      "descricao": "Manutenção elétrica em geral, com peças e materiais inclusos no orçamento.",
+      "chamadosConcluidos": 52, "tempoRespostaMin": 40
+    },
+    {
+      "id": 7, "nome": "Marcos Vieira", "categoria": "Encanador", "nota": 4.8, "avaliacoes": 176,
+      "distanciaKm": 1.2, "bairro": "Centro", "precoBase": 100, "atendimento": ["domicilio"],
+      "descricao": "Desentupimento, reparo de vazamentos e troca de registros com garantia de serviço.",
+      "verificado": true, "chamadosConcluidos": 230, "tempoRespostaMin": 15
+    },
+    {
+      "id": 8, "nome": "Luciana Prado", "categoria": "Encanador", "nota": 4.7, "avaliacoes": 98,
+      "distanciaKm": 2.9, "bairro": "Jardim Bethânia", "precoBase": 95, "atendimento": ["domicilio", "remoto"],
+      "descricao": "Instalação de chuveiros, torneiras e caixas d'água. Orçamento por vídeo chamada.",
+      "chamadosConcluidos": 130, "tempoRespostaMin": 20
+    },
+    {
+      "id": 9, "nome": "Sérgio Almeida", "categoria": "Encanador", "nota": 4.2, "avaliacoes": 33,
+      "distanciaKm": 7.5, "bairro": "Parque Faber", "precoBase": 65, "atendimento": ["domicilio"],
+      "descricao": "Reparos hidráulicos em geral, atendimento de emergência 24 horas.",
+      "chamadosConcluidos": 40, "tempoRespostaMin": 35
+    },
+    {
+      "id": 10, "nome": "Aline Barbosa", "categoria": "Diarista", "nota": 4.9, "avaliacoes": 254,
+      "distanciaKm": 2.1, "bairro": "Vila Monteiro", "precoBase": 120, "atendimento": ["domicilio"],
+      "descricao": "Limpeza residencial completa, pós-obra e organização de armários e despensas.",
+      "verificado": true, "chamadosConcluidos": 300, "tempoRespostaMin": 15
+    },
+    {
+      "id": 11, "nome": "Rosana Teixeira", "categoria": "Diarista", "nota": 4.6, "avaliacoes": 87,
+      "distanciaKm": 5.8, "bairro": "Santa Angelina", "precoBase": 100, "atendimento": ["domicilio"],
+      "descricao": "Diária de limpeza e passadoria. Produtos de limpeza opcionais.",
+      "chamadosConcluidos": 110, "tempoRespostaMin": 30
+    },
+    {
+      "id": 12, "nome": "Caio Fernandes", "categoria": "Pintor", "nota": 4.7, "avaliacoes": 120,
+      "distanciaKm": 3.6, "bairro": "Jardim Cruzeiro do Sul", "precoBase": 150, "atendimento": ["domicilio", "local"],
+      "descricao": "Pintura interna e externa, textura e grafiato. Orçamento detalhado por metro quadrado.",
+      "verificado": true, "chamadosConcluidos": 150, "tempoRespostaMin": 20
+    },
+    {
+      "id": 13, "nome": "Helena Souza", "categoria": "Pintor", "nota": 4.3, "avaliacoes": 52,
+      "distanciaKm": 9.4, "bairro": "Distrito Industrial", "precoBase": 130, "atendimento": ["domicilio"],
+      "descricao": "Pintura residencial com acabamento fino e reparo de paredes e forros.",
+      "chamadosConcluidos": 60, "tempoRespostaMin": 45
+    },
+    {
+      "id": 14, "nome": "Tiago Moreira", "categoria": "Jardinagem", "nota": 4.8, "avaliacoes": 143,
+      "distanciaKm": 1.6, "bairro": "Jardim Lutfalla", "precoBase": 85, "atendimento": ["domicilio", "remoto"],
+      "descricao": "Poda, paisagismo e manutenção de jardins. Consultoria remota para plantas.",
+      "verificado": true, "chamadosConcluidos": 170, "tempoRespostaMin": 15
+    },
+    {
+      "id": 15, "nome": "Vanessa Ribeiro", "categoria": "Jardinagem", "nota": 4.5, "avaliacoes": 61,
+      "distanciaKm": 6.3, "bairro": "Residencial Samambaia", "precoBase": 70, "atendimento": ["domicilio", "local"],
+      "descricao": "Corte de grama, adubação e controle de pragas em jardins e quintais.",
+      "chamadosConcluidos": 75, "tempoRespostaMin": 30
+    },
+    {
+      "id": 16, "nome": "João Pereira", "categoria": "Encanador", "nota": 4.7, "avaliacoes": 128,
+      "distanciaKm": 2.2, "bairro": "Vila Prado", "precoBase": 100, "atendimento": ["domicilio"],
+      "descricao": "Vazamentos, desentupimentos e instalações hidráulicas com garantia.",
+      "verificado": true, "chamadosConcluidos": 186, "tempoRespostaMin": 10
+    },
+    {
+      "id": 17, "nome": "Camila Santos", "categoria": "Diarista", "nota": 4.8, "avaliacoes": 96,
+      "distanciaKm": 3.3, "bairro": "Centro", "precoBase": 110, "atendimento": ["domicilio"],
+      "descricao": "Faxina completa, limpeza pesada e organização de ambientes.",
+      "chamadosConcluidos": 140, "tempoRespostaMin": 20
+    }
+  ],
+  "usuarios": [
+    { "id": 1, "nome": "Larissa Tavares", "email": "cliente@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2025-03-10", "notaCliente": 4.9 },
+    { "id": 2, "nome": "João Pereira", "email": "prestador@resolveai.com", "senha": "123456", "tipo": "prestador", "profissionalId": 16, "clienteDesde": "2024-08-02", "notaCliente": 5.0 },
+    { "id": 3, "nome": "Fernanda Torres", "email": "fernanda@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2025-01-15", "notaCliente": 4.9 },
+    { "id": 4, "nome": "Roberto Silva", "email": "roberto@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2025-06-20", "notaCliente": 4.7 },
+    { "id": 5, "nome": "Ana Clara", "email": "anaclara@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2026-02-01", "notaCliente": 4.8 },
+    { "id": 6, "nome": "Paula Ribeiro", "email": "paula@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2025-09-12", "notaCliente": 5.0 },
+    { "id": 7, "nome": "Marcos Paiva", "email": "marcos@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2025-11-03", "notaCliente": 4.6 },
+    { "id": 8, "nome": "Beatriz Souza", "email": "beatriz@resolveai.com", "senha": "123456", "tipo": "cliente", "clienteDesde": "2026-04-18", "notaCliente": 4.9 }
+  ],
+  "avaliacoes": [
+    { "id": 1, "profissionalId": 1, "autor": "Larissa Tavares", "nota": 5, "comentario": "Rápido, educado e resolveu o problema do disjuntor na hora. Recomendo!", "data": "-12" },
+    { "id": 2, "profissionalId": 1, "autor": "Gustavo Prado", "nota": 5, "comentario": "Excelente atendimento, chegou no horário combinado e deixou tudo funcionando perfeitamente.", "data": "-18" },
+    { "id": 3, "profissionalId": 1, "autor": "Marina Coutinho", "nota": 4, "comentario": "Bom serviço, só demorou um pouco mais do que o combinado para chegar.", "data": "-32" },
+    { "id": 4, "profissionalId": 1, "autor": "Paulo Henrique", "nota": 5, "comentario": "Trocou o quadro de distribuição inteiro em um dia. Muito caprichoso.", "data": "-45" },
+    { "id": 5, "profissionalId": 16, "autor": "Paula Ribeiro", "nota": 5, "comentario": "Resolveu o vazamento rapidinho e deixou tudo limpo.", "data": "-20" },
+    { "id": 6, "profissionalId": 14, "autor": "Larissa Tavares", "nota": 5, "comentario": "Jardim ficou lindo, super recomendo.", "data": "-24" }
+  ],
+  "pedidos": [
+    {
+      "id": "RA-482913", "clienteId": 1, "profissionalId": 1, "titulo": "Instalação elétrica", "status": "aguardando",
+      "descricao": "Disjuntor desarmando sozinho, preciso trocar 2 tomadas da cozinha",
+      "data": "+3", "horario": "10:30", "endereco": "Rua das Palmeiras, 245", "bairro": "Jardim Paulistano",
+      "pagamento": { "metodo": "pix" }, "criadoHaMin": 5
+    },
+    {
+      "id": "RA-317755", "clienteId": 1, "profissionalId": 16, "titulo": "Reparo de vazamento", "status": "confirmado",
+      "descricao": "Vazamento no registro do banheiro.",
+      "data": "+1", "horario": "15:00", "endereco": "Rua das Palmeiras, 245", "bairro": "Jardim Paulistano",
+      "pagamento": { "metodo": "cartao", "final": "4242", "parcelas": 2 }, "criadoHaMin": 2880
+    },
+    {
+      "id": "RA-205118", "clienteId": 1, "profissionalId": 17, "titulo": "Faxina completa", "status": "concluido",
+      "descricao": "Faxina completa do apartamento, 2 quartos.",
+      "data": "-10", "horario": "08:00", "endereco": "Rua das Palmeiras, 245", "bairro": "Jardim Paulistano",
+      "pagamento": { "metodo": "pix" }, "criadoHaMin": 20160
+    },
+    {
+      "id": "RA-190042", "clienteId": 1, "profissionalId": 14, "titulo": "Poda e manutenção do jardim", "status": "concluido",
+      "descricao": "Poda das árvores do quintal e corte de grama.",
+      "data": "-24", "horario": "13:00", "endereco": "Rua das Palmeiras, 245", "bairro": "Jardim Paulistano",
+      "pagamento": { "metodo": "pix" }, "criadoHaMin": 40320,
+      "avaliacao": { "nota": 5, "comentario": "Jardim ficou lindo, super recomendo." }
+    },
+    {
+      "id": "RA-550201", "clienteId": 3, "profissionalId": 16, "titulo": "Vazamento na pia da cozinha", "status": "aguardando",
+      "descricao": "A pia da cozinha está vazando por baixo, embaixo do armário. Já desliguei o registro de água, mas preciso que alguém venha ver o mais rápido possível, pois está acumulando água no chão.",
+      "data": "+0", "horario": "17:00", "endereco": "Rua Sete de Setembro, 512", "bairro": "Jardim Paulistano", "distanciaKm": 1.4,
+      "valorServico": 120, "pagamento": { "metodo": "pix" }, "criadoHaMin": 18
+    },
+    {
+      "id": "RA-550202", "clienteId": 4, "profissionalId": 16, "titulo": "Instalação de torneira", "status": "aguardando",
+      "descricao": "Preciso instalar uma torneira nova na área de serviço.",
+      "data": "+1", "horario": "08:00", "endereco": "Rua Episcopal, 1200", "bairro": "Vila Nery", "distanciaKm": 2.9,
+      "valorServico": 85, "pagamento": { "metodo": "pix" }, "criadoHaMin": 9
+    },
+    {
+      "id": "RA-550203", "clienteId": 5, "profissionalId": 16, "titulo": "Desentupimento de ralo", "status": "aguardando",
+      "descricao": "Ralo do banheiro entupido, a água demora para descer.",
+      "data": "+1", "horario": "13:00", "endereco": "Av. São Carlos, 2100", "bairro": "Centro", "distanciaKm": 4.1,
+      "valorServico": 100, "pagamento": { "metodo": "cartao", "final": "1111", "parcelas": 1 }, "criadoHaMin": 3
+    },
+    {
+      "id": "RA-550110", "clienteId": 6, "profissionalId": 16, "titulo": "Troca de sifão", "status": "confirmado",
+      "descricao": "Sifão da pia do banheiro quebrado.",
+      "data": "+2", "horario": "10:30", "endereco": "Rua Dona Alexandrina, 800", "bairro": "Centro", "distanciaKm": 3.0,
+      "valorServico": 90, "pagamento": { "metodo": "pix" }, "criadoHaMin": 1440
+    },
+    {
+      "id": "RA-550111", "clienteId": 7, "profissionalId": 16, "titulo": "Reparo hidráulico", "status": "confirmado",
+      "descricao": "Pressão da água muito baixa no chuveiro.",
+      "data": "+4", "horario": "15:30", "endereco": "Rua XV de Novembro, 350", "bairro": "Vila Prado", "distanciaKm": 0.8,
+      "valorServico": 110, "pagamento": { "metodo": "pix" }, "criadoHaMin": 2000
+    },
+    {
+      "id": "RA-550112", "clienteId": 8, "profissionalId": 16, "titulo": "Revisão de encanamento", "status": "confirmado",
+      "descricao": "Revisão geral antes da reforma da cozinha.",
+      "data": "+5", "horario": "08:00", "endereco": "Rua Major José Inácio, 1500", "bairro": "Vila Monteiro", "distanciaKm": 2.5,
+      "valorServico": 150, "pagamento": { "metodo": "pix" }, "criadoHaMin": 2500
+    },
+    {
+      "id": "RA-540001", "clienteId": 6, "profissionalId": 16, "titulo": "Troca de registro", "status": "concluido",
+      "descricao": "Registro do chuveiro pingando.",
+      "data": "-2", "horario": "10:30", "endereco": "Rua Dona Alexandrina, 800", "bairro": "Centro", "distanciaKm": 3.0,
+      "valorServico": 120, "pagamento": { "metodo": "pix" }, "criadoHaMin": 5000,
+      "avaliacao": { "nota": 5, "comentario": "Resolveu o vazamento rapidinho e deixou tudo limpo." }
+    },
+    {
+      "id": "RA-540002", "clienteId": 4, "profissionalId": 16, "titulo": "Instalação de caixa d'água", "status": "concluido",
+      "descricao": "Instalar caixa d'água de 1000 L.",
+      "data": "-4", "horario": "08:00", "endereco": "Rua Episcopal, 1200", "bairro": "Vila Nery", "distanciaKm": 2.9,
+      "valorServico": 380, "pagamento": { "metodo": "cartao", "final": "4444", "parcelas": 3 }, "criadoHaMin": 8000
+    }
+  ]
+}

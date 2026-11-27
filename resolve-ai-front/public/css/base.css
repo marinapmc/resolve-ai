@@ -133,3 +133,15 @@ small {
 .avatar-c3 { background: linear-gradient(135deg, #1FA97A, #0F7F5B); }
 .avatar-c4 { background: linear-gradient(135deg, #8A5CF6, #5E30D0); }
 .avatar-c5 { background: linear-gradient(135deg, #F5A623, #D6860A); }
+
+/* Ícones (Boxicons, componente src/components/Icon.jsx).
+   A caixa recebe o tamanho pelo Tailwind (size-5 etc.) e o glifo ocupa
+   a altura dela via container query (cqh = % da altura do container). */
+.icone {
+  container-type: size;
+  line-height: 1;
+}
+.icone > .bx {
+  font-size: 100cqh;
+  line-height: 1;
+}

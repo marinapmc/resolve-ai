@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Icon from "../components/Icon.jsx";
-
-import { getProfissional } from "../data/profissionais.js";
-import { brl, iniciais } from "../lib/formatar.js";
+import { Aviso, Carregando, Erro } from "../components/Estado.jsx";
+import { useApi } from "../hooks/useApi.js";
+import { api } from "../lib/api.js";
+import { brl, corAvatar, dataLonga, iniciais } from "../lib/formatar.js";
 import {
-  TAXA_PLATAFORMA,
   calcularParcelas,
   mascararCartao,
   mascararCvv,
@@ -14,12 +14,6 @@ import {
   validarCartao,
 } from "../lib/pagamento.js";
 
-// TODO: vêm da tela anterior e por enquanto são fixos
-const AGENDAMENTO = {
-  data: "Terça-feira, 22 de setembro de 2026 · 10:30",
-  endereco: "Rua das Palmeiras, 245 — Jardim Paulistano, São Carlos/SP",
-  descricao: "Disjuntor desarmando sozinho, preciso trocar 2 tomadas da cozinha",
-};
 
 const inputCls =
   "w-full px-3.5 py-3 border-[1.5px] rounded-sm text-[0.95rem] transition focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] bg-surface";
@@ -49,7 +43,43 @@ function Campo({ id, label, erro, icone, children }) {
 
 export default function Checkout() {
   const [params] = useSearchParams();
-  const profissional = getProfissional(params.get("pro")) ?? getProfissional(1);
+  const proId = params.get("pro");
+
+  // Agendamento escolhido na tela de perfil (vem pela URL).
+  const agendamento = {
+    data: params.get("data") ?? "",
+    horario: params.get("horario") ?? "",
+    endereco: params.get("endereco") ?? "",
+    descricao: params.get("descricao") ?? "",
+  };
+  const agendamentoCompleto = Object.values(agendamento).every(Boolean);
+
+  const { dados: profissional, erro: erroPro, recarregar } = useApi(proId ? `/profissionais/${proId}` : null);
+  const { dados: config } = useApi("/pagamento/config");
+
+  if (!proId || !agendamentoCompleto) {
+    return (
+      <main id="main">
+        <div className="container pt-8 pb-16">
+          <section className="bg-surface border border-line rounded-md shadow-sm px-7 py-10 text-center max-w-[560px] mx-auto">
+            <h1 className="mb-2">Nenhum agendamento em andamento</h1>
+            <p className="mb-5 text-ink-muted">Escolha um profissional e um horário antes de ir para o pagamento.</p>
+            <Link to={proId ? `/perfil?pro=${proId}` : "/catalogo"} className={`${btn} bg-primary text-white shadow-sm hover:bg-primary-dark`}>
+              {proId ? "Voltar ao agendamento" : "Buscar profissionais"}
+            </Link>
+          </section>
+        </div>
+      </main>
+    );
+  }
+  if (erroPro) return <main id="main"><div className="container pt-8 pb-16"><Erro erro={erroPro} aoTentarDeNovo={recarregar} /></div></main>;
+  if (!profissional || !config) return <main id="main" className="container"><Carregando /></main>;
+
+  return <CheckoutForm profissional={profissional} config={config} agendamento={agendamento} />;
+}
+
+function CheckoutForm({ profissional, config, agendamento }) {
+  const TAXA_PLATAFORMA = config.taxaPlataforma;
 
   // ---------- ESTADO ----------
   const [metodo, setMetodo] = useState("pix");            // "pix" | "cartao"
@@ -57,27 +87,26 @@ export default function Checkout() {
   const [tocados, setTocados] = useState({});             // campos que o usuário já "visitou"
   const [processando, setProcessando] = useState(false);
   const [pedido, setPedido] = useState(null);             // null = ainda não confirmado
-  const timer = useRef(null);
+  const [erroEnvio, setErroEnvio] = useState("");
 
   // ---------- VALORES DERIVADOS ----------
   const servico = profissional.precoBase;
   const total = servico + TAXA_PLATAFORMA;
-  const parcelas = calcularParcelas(total);
+  const parcelas = calcularParcelas(total, config.maxParcelas);
 
   // Erros calculados a cada render a partir do que está digitado.
   const errosCartao = metodo === "cartao" ? validarCartao(cartao) : {};
   // Só mostramos o erro de um campo depois que ele foi tocado (ou no envio).
   const erro = (campo) => (tocados[campo] ? errosCartao[campo] : "");
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
   // ---------- AÇÕES ----------
   const mudar = (campo, mascara) => (e) =>
     setCartao((c) => ({ ...c, [campo]: mascara ? mascara(e.target.value) : e.target.value }));
   const tocar = (campo) => () => setTocados((t) => ({ ...t, [campo]: true }));
 
-  const confirmar = () => {
+  const confirmar = async () => {
     if (processando) return;
+    setErroEnvio("");
 
     if (metodo === "cartao") {
       const erros = validarCartao(cartao);
@@ -90,19 +119,32 @@ export default function Checkout() {
       }
     }
 
-    // TODO: conectar com o backend
     setProcessando(true);
-    timer.current = setTimeout(() => {
-      setPedido({
-        numero: `RA-${Math.floor(100000 + Math.random() * 900000)}`,
-        metodo,
-        final: cartao.numero.replace(/\D/g, "").slice(-4),
-        parcelas: Number(cartao.parcelas),
-        total,
+    try {
+      const criado = await api("/pedidos", {
+        metodo: "POST",
+        corpo: {
+          profissionalId: profissional.id,
+          ...agendamento,
+          pagamento:
+            metodo === "cartao"
+              ? {
+                  metodo,
+                  parcelas: Number(cartao.parcelas),
+                  cartao: { numero: cartao.numero, nome: cartao.nome, validade: cartao.validade, cvv: cartao.cvv },
+                }
+              : { metodo },
+        },
       });
-      setProcessando(false);
+      setPedido(criado);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 900);
+    } catch (e) {
+      // Mostra também os detalhes de validação que a API devolve (ex.: horário ocupado, cartão inválido).
+      const detalhes = Object.values(e.campos ?? {});
+      setErroEnvio(detalhes.length ? `${e.message} ${detalhes.join(" ")}` : e.message);
+    } finally {
+      setProcessando(false);
+    }
   };
 
   const confirmado = pedido !== null;
@@ -148,7 +190,7 @@ export default function Checkout() {
                 <section className={`${card} px-7 py-6 mb-5`}>
                   <h2 className="mb-4">Resumo do serviço</h2>
                   <div className="flex items-center gap-3.5 pb-[18px] mb-[18px] border-b border-line">
-                    <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-14 text-[1.1rem] avatar-c1">
+                    <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-14 text-[1.1rem] ${corAvatar(profissional.id)}`}>
                       {iniciais(profissional.nome)}
                     </div>
                     <div className="flex-1">
@@ -161,16 +203,16 @@ export default function Checkout() {
                       </p>
                     </div>
                     <Link
-                      to="/catalogo"
+                      to={`/perfil?pro=${profissional.id}#agendamento`}
                       className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-ink-secondary hover:bg-line hover:text-ink"
                     >
                       Alterar
                     </Link>
                   </div>
                   <ul>
-                    <ItemResumo icone="calendar">{AGENDAMENTO.data}</ItemResumo>
-                    <ItemResumo icone="map-marker">{AGENDAMENTO.endereco}</ItemResumo>
-                    <ItemResumo icone="file-document-outline">{AGENDAMENTO.descricao}</ItemResumo>
+                    <ItemResumo icone="calendar">{dataLonga(agendamento.data, agendamento.horario)}</ItemResumo>
+                    <ItemResumo icone="map-marker">{agendamento.endereco}</ItemResumo>
+                    <ItemResumo icone="file-document-outline">{agendamento.descricao}</ItemResumo>
                   </ul>
                 </section>
 
@@ -193,7 +235,7 @@ export default function Checkout() {
                       onChange={setMetodo}
                       icone="credit-card-outline"
                       titulo="Cartão de crédito"
-                      detalhe="Em até 3x sem juros"
+                      detalhe={`Em até ${config.maxParcelas}x sem juros`}
                     />
                   </div>
 
@@ -277,6 +319,7 @@ export default function Checkout() {
                   <span aria-live="polite">{brl(total)}</span>
                 </div>
 
+                <Aviso>{erroEnvio}</Aviso>
                 <button
                   type="button"
                   disabled={processando}
@@ -365,10 +408,11 @@ function OpcaoPagamento({ valor, atual, onChange, icone, titulo, detalhe }) {
 }
 
 function Confirmacao({ pedido, profissional }) {
+  const { pagamento } = pedido;
   const formaTexto =
-    pedido.metodo === "pix"
+    pagamento.metodo === "pix"
       ? "Pix"
-      : `Cartão final ${pedido.final} · ${pedido.parcelas}x de ${brl(pedido.total / pedido.parcelas)}`;
+      : `Cartão final ${pagamento.final} · ${pagamento.parcelas}x de ${brl(pedido.total / pagamento.parcelas)}`;
 
   return (
     <section className={`${card} px-7 py-10 text-center max-w-[640px] mx-auto`} aria-live="polite">
@@ -382,11 +426,11 @@ function Confirmacao({ pedido, profissional }) {
 
       <dl className="text-left bg-page rounded-md p-5 mb-6 text-[0.92rem] grid grid-cols-[auto_1fr] gap-x-5 gap-y-2">
         <dt className="text-ink-muted">Pedido</dt>
-        <dd className="font-semibold text-ink">{pedido.numero}</dd>
+        <dd className="font-semibold text-ink">{pedido.id}</dd>
         <dt className="text-ink-muted">Profissional</dt>
         <dd className="text-ink">{profissional.nome} · {profissional.categoria}</dd>
         <dt className="text-ink-muted">Data</dt>
-        <dd className="text-ink">{AGENDAMENTO.data}</dd>
+        <dd className="text-ink">{dataLonga(pedido.data, pedido.horario)}</dd>
         <dt className="text-ink-muted">Pagamento</dt>
         <dd className="text-ink">{formaTexto}</dd>
         <dt className="text-ink-muted">Total</dt>

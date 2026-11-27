@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import Icon from "./Icon.jsx";
+import MenuUsuario from "./MenuUsuario.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import { corAvatar, iniciais } from "../lib/formatar.js";
 
 const LINKS = [
   { to: "/", label: "Início", end: true },
@@ -19,18 +22,48 @@ const btnBase =
 const btnGhost = "bg-transparent text-ink-secondary hover:bg-line hover:text-ink";
 const btnPrimary = "bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md";
 
-// Telas "públicas" mostram Entrar/Cadastrar-se; as demais mostram o avatar do usuário.
-const PUBLIC = ["/", "/catalogo", "/perfil"];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [menuUsuario, setMenuUsuario] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { usuario, carregando, sair } = useAuth();
 
   // Fecha o menu mobile quando a rota muda.
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setMenuUsuario(false);
+  }, [pathname]);
 
-  const isPublic = PUBLIC.includes(pathname);
-  const isProvider = pathname.startsWith("/prestador");
+  // Fecha o menu do usuário ao clicar fora dele ou apertar Esc.
+  useEffect(() => {
+    if (!menuUsuario) return;
+
+    const fechar = (e) => {
+      if (e.type === "keydown" ? e.key === "Escape" : !e.target.closest?.("[data-menu-usuario]")) setMenuUsuario(false);
+    };
+
+    document.addEventListener("mousedown", fechar);
+    document.addEventListener("keydown", fechar);
+
+    return () => {
+      document.removeEventListener("mousedown", fechar);
+      document.removeEventListener("keydown", fechar);
+    };
+  }, [menuUsuario]);
+
+  // Sem login: mostra Entrar/Cadastrar-se. Com login: avatar com menu.
+  const isPublic = !usuario && !carregando;
+  
+  // "Meus pedidos" é do cliente e "Sou prestador" do prestador; sem login, mostra os dois.
+  const links = LINKS.filter((l) => !usuario || (usuario.tipo === "prestador" ? l.to !== "/pedidos" : l.to !== "/prestador"));
+
+  const fazerLogout = () => {
+    sair();
+
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-[100] bg-surface border-b border-line">
@@ -49,7 +82,7 @@ export default function Header() {
             open ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-2 opacity-0 pointer-events-none"
           }`}
         >
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
@@ -61,8 +94,8 @@ export default function Header() {
           ))}
           {isPublic && (
             <div className="flex sm:hidden gap-2.5 pt-3 mt-2 border-t border-line">
-              <Link to="/pedidos" className={`${btnBase} ${btnGhost} flex-1`}>Entrar</Link>
-              <Link to="/catalogo" className={`${btnBase} ${btnPrimary} flex-1`}>Cadastrar-se</Link>
+              <Link to="/entrar" className={`${btnBase} ${btnGhost} flex-1`}>Entrar</Link>
+              <Link to="/cadastro" className={`${btnBase} ${btnPrimary} flex-1`}>Cadastrar-se</Link>
             </div>
           )}
         </nav>
@@ -70,18 +103,24 @@ export default function Header() {
         <div className="flex items-center gap-3">
           {isPublic ? (
             <>
-              <Link to="/pedidos" className={`hidden sm:inline-flex ${btnBase} ${btnGhost}`}>Entrar</Link>
-              <Link to="/catalogo" className={`hidden sm:inline-flex ${btnBase} ${btnPrimary}`}>Cadastrar-se</Link>
+              <Link to="/entrar" className={`hidden sm:inline-flex ${btnBase} ${btnGhost}`}>Entrar</Link>
+              <Link to="/cadastro" className={`hidden sm:inline-flex ${btnBase} ${btnPrimary}`}>Cadastrar-se</Link>
             </>
-          ) : (
-            <div
-              className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-9 text-[0.8rem] ${
-                isProvider ? "avatar-c3" : "avatar-c2"
-              }`}
-            >
-              {isProvider ? "JP" : "MP"}
+          ) : usuario ? (
+            <div className="relative" data-menu-usuario>
+              <button
+                type="button"
+                className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-9 text-[0.8rem] ${corAvatar(usuario.id)}`}
+                aria-label={`Conta de ${usuario.nome}`}
+                aria-expanded={menuUsuario}
+                aria-haspopup="menu"
+                onClick={() => setMenuUsuario((m) => !m)}
+              >
+                {iniciais(usuario.nome)}
+              </button>
+              {menuUsuario && <MenuUsuario usuario={usuario} aoSair={fazerLogout} />}
             </div>
-          )}
+          ) : null}
           <button
             className="inline-flex lg:hidden size-11 items-center justify-center rounded-sm hover:bg-page"
             aria-label={open ? "Fechar menu" : "Abrir menu"}

@@ -3,13 +3,15 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import Icon from "../components/Icon.jsx";
 
-import { ATENDIMENTOS, CATEGORIAS, PLURAL_CATEGORIA, PROFISSIONAIS } from "../data/profissionais.js";
+import { Carregando, Erro } from "../components/Estado.jsx";
+import { useAdiado } from "../hooks/useAdiado.js";
+import { useApi } from "../hooks/useApi.js";
 
 import {
   FILTROS_INICIAIS,
   ORDENACOES,
   contarFiltros,
-  filtrarProfissionais,
+  paramsDaBusca,
   sugerirCategorias,
 } from "../lib/filtrarProfissionais.js";
 import { brl, km } from "../lib/formatar.js";
@@ -33,40 +35,52 @@ export default function Catalogo() {
   // texto digitado (rascunho) x termo efetivamente buscado (muda só ao enviar o formulário).
   const [rascunho, setRascunho] = useState(params.get("q") ?? "");
   const [termo, setTermo] = useState(params.get("q") ?? "");
+
+  // TODO: Pesquisa por local
   const [local, setLocal] = useState("São Carlos, SP");
   const [localBuscado, setLocalBuscado] = useState("São Carlos, SP");
+
   const [filtros, setFiltros] = useState(() => {
     const cat = params.get("categoria");
-    return cat && CATEGORIAS.includes(cat) ? { ...FILTROS_INICIAIS, categorias: [cat] } : FILTROS_INICIAIS;
+    return cat ? { ...FILTROS_INICIAIS, categorias: [cat] } : FILTROS_INICIAIS;
   });
+
   const [ordenacao, setOrdenacao] = useState("nota");
   const [drawerAberto, setDrawerAberto] = useState(false);
+  
   // Lista de sugestões de profissão (abaixo do campo de busca)
   const [campoFocado, setCampoFocado] = useState(false);
   const [indiceAtivo, setIndiceAtivo] = useState(-1); // item destacado pelo teclado
 
-  // não guardamos a lista filtrada em estado: ela é calculada a partir do estado acima.
-  // useMemo só evita recalcular quando nada relevante mudou.
-  const resultados = useMemo(
-    () => filtrarProfissionais(PROFISSIONAIS, termo, filtros, ordenacao),
-    [termo, filtros, ordenacao],
-  );
+  // Categorias, plurais e tipos de atendimento vêm da API (GET /api/categorias).
+  const { dados: meta } = useApi("/categorias");
+  const CATEGORIAS = meta?.categorias ?? [];
+  const PLURAL_CATEGORIA = meta?.pluralCategoria ?? {};
+  const ATENDIMENTOS = meta?.atendimentos ?? {};
+
+  // A busca roda na API. useAdiado espera o usuário parar de digitar (preço) antes de buscar.
+  const paramsBusca = useAdiado(paramsDaBusca(termo, filtros, ordenacao), 250);
+  const busca = useApi("/profissionais", paramsBusca);
+  const resultados = busca.dados?.resultados ?? [];
+
   const qtdFiltros = contarFiltros(filtros);
-  const sugestoes = useMemo(() => sugerirCategorias(rascunho), [rascunho]);
+  const sugestoes = useMemo(() => sugerirCategorias(CATEGORIAS, rascunho), [CATEGORIAS, rascunho]);
   const listaAberta = campoFocado && sugestoes.length > 0;
 
   const titulo =
     filtros.categorias.length === 1
-      ? `${PLURAL_CATEGORIA[filtros.categorias[0]]} em ${localBuscado}`
+      ? `${PLURAL_CATEGORIA[filtros.categorias[0]] ?? filtros.categorias[0]} em ${localBuscado}`
       : `Profissionais em ${localBuscado}`;
 
-      
   const set = (campo, valor) => setFiltros((f) => ({ ...f, [campo]: valor }));
+
   const buscar = (e) => {
     e.preventDefault();
+
     setTermo(rascunho);
     setLocalBuscado(local.trim() || "São Carlos, SP");
   };
+
   // Escolher uma sugestão aplica o filtro daquela profissão e limpa o texto.
   const escolherSugestao = (categoria) => {
     setFiltros((f) => ({ ...f, categorias: [categoria] }));
@@ -74,6 +88,7 @@ export default function Catalogo() {
     setTermo("");
     setIndiceAtivo(-1);
   };
+
   const aoTeclar = (e) => {
     if (!listaAberta) return;
 
@@ -84,6 +99,7 @@ export default function Catalogo() {
       e.preventDefault();
       setIndiceAtivo((i) => (i <= 0 ? sugestoes.length - 1 : i - 1));
     } else if (e.key === "Enter" && indiceAtivo >= 0) {
+      // TODO: Enter não está funcionando
       e.preventDefault(); // não envia o formulário: usa a sugestão destacada
       escolherSugestao(sugestoes[indiceAtivo]);
     } else if (e.key === "Escape") {
@@ -100,8 +116,11 @@ export default function Catalogo() {
   // Esc fecha o painel de filtros (mobile).
   useEffect(() => {
     if (!drawerAberto) return;
+
     const onKey = (e) => e.key === "Escape" && setDrawerAberto(false);
+    
     document.addEventListener("keydown", onKey);
+
     return () => document.removeEventListener("keydown", onKey);
   }, [drawerAberto]);
 
@@ -196,11 +215,12 @@ export default function Catalogo() {
         </form>
 
         {/* TÍTULO + ORDENAÇÃO */}
+        {/* TODO: Arrumar o sticky */}
         <div className="flex flex-col items-start md:flex-row md:items-center justify-between flex-wrap gap-3 mb-5">
           <div>
             <h1>{titulo}</h1>
             <p className="mt-1 text-[0.9rem]" aria-live="polite">
-              {resultados.length === 1
+              {busca.carregando && !busca.dados ? "Buscando profissionais…" : resultados.length === 1
                 ? "1 profissional encontrado"
                 : `${resultados.length} profissionais encontrados`}
               {termo && <> para “{termo}”</>}
@@ -360,8 +380,16 @@ export default function Catalogo() {
           )}
 
           {/* RESULTADOS */}
-          {resultados.length > 0 ? (
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-5" aria-label="Lista de profissionais">
+          {busca.erro ? (
+            <Erro erro={busca.erro} aoTentarDeNovo={busca.recarregar} />
+          ) : busca.carregando && !busca.dados ? (
+            <Carregando texto="Buscando profissionais…" />
+          ) : resultados.length > 0 ? (
+            <section
+              className={`grid grid-cols-1 md:grid-cols-2 gap-5 transition-opacity ${busca.carregando ? "opacity-60" : ""}`}
+              aria-label="Lista de profissionais"
+              aria-busy={busca.carregando}
+            >
               {resultados.map((p) => (
                 <article
                   key={p.id}

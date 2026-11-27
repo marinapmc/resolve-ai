@@ -1,9 +1,22 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import Icon from "../components/Icon.jsx";
+import { useApi } from "../hooks/useApi.js";
+import { corAvatar, iniciais } from "../lib/formatar.js";
 
 export default function Home() {
   const carouselRef = useRef(null);
   const scrollCarousel = (left) => carouselRef.current?.scrollBy({ left, behavior: "smooth" });
+  const navigate = useNavigate();
+
+  // Profissionais em destaque vêm da API (GET /api/profissionais/destaques).
+  const { dados: destaques, erro: erroDestaques } = useApi("/profissionais/destaques", { limite: 8 });
+
+  const buscar = (e) => {
+    e.preventDefault();
+    const q = new FormData(e.currentTarget).get("q")?.toString().trim();
+    navigate(q ? `/catalogo?q=${encodeURIComponent(q)}` : "/catalogo");
+  };
 
   return (
     <main id="main">
@@ -11,9 +24,7 @@ export default function Home() {
         <div className="container grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
           <div>
             <span className="inline-flex items-center gap-2 bg-surface border border-line px-3.5 py-1.5 rounded-full text-[0.82rem] font-semibold text-primary-dark mb-[18px]">
-              <svg className="inline-block shrink-0 fill-current align-middle size-4 text-success" aria-hidden="true">
-                <use href="#icon-check-decagram" />
-              </svg>
+              <Icon name="check-decagram" className="size-4 text-success" />
               {" "}Mais de 3.400 profissionais avaliados
             </span>
             <h1 className="mb-4">
@@ -22,17 +33,13 @@ export default function Home() {
             <p className="text-[1.05rem] mb-7 max-w-[46ch]">
               Encanadores, eletricistas, diaristas e muito mais — perto de você, com avaliações reais e pagamento seguro pelo app.
             </p>
-            <form className="bg-surface border border-line rounded-lg shadow-md p-3.5 grid grid-cols-1 md:grid-cols-[1.2fr_1fr_auto] gap-2.5" action="catalogo.html" method="get">
+            <form className="bg-surface border border-line rounded-lg shadow-md p-3.5 grid grid-cols-1 md:grid-cols-[1.2fr_1fr_auto] gap-2.5" onSubmit={buscar} role="search">
               <div className="relative">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true">
-                  <use href="#icon-magnify" />
-                </svg>
+                <Icon name="magnify" className="size-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
                 <input className="w-full pl-11 pr-3.5 py-3 border-[1.5px] rounded-sm text-[0.95rem] transition focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] border-transparent bg-page focus:bg-surface" type="text" name="q" placeholder="O que você precisa? Ex: eletricista, faxina..." />
               </div>
               <div className="relative">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true">
-                  <use href="#icon-map-marker" />
-                </svg>
+                <Icon name="map-marker" className="size-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
                 <input className="w-full pl-11 pr-3.5 py-3 border-[1.5px] rounded-sm text-[0.95rem] transition focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] border-transparent bg-page focus:bg-surface" type="text" name="local" placeholder="Seu bairro ou cidade" />
               </div>
               <button type="submit" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-accent text-white shadow-sm hover:bg-accent-dark hover:shadow-md">
@@ -68,9 +75,7 @@ export default function Home() {
           </div>
           <div className="relative hidden xl:flex justify-center" aria-hidden="true">
             <div className="bg-surface border border-line rounded-md shadow-sm absolute top-[6%] -left-[6%] flex items-center gap-3 px-4 py-3.5 max-w-[240px]">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[18px] p-[9px] rounded-full bg-success-light text-success" aria-hidden="true">
-                <use href="#icon-check-circle" />
-              </svg>
+              <Icon name="check-circle" className="box-content size-[18px] p-[9px] rounded-full bg-success-light text-success" />
               <div>
                 <strong className="block text-[0.85rem]">
                   Serviço concluído
@@ -83,21 +88,11 @@ export default function Home() {
             <div className="w-full aspect-[4/5] max-w-[380px] rounded-lg bg-hero-photo shadow-lg" />
             <div className="bg-surface border border-line rounded-md shadow-sm absolute bottom-[8%] -right-[8%] flex flex-col items-start gap-1.5 px-4 py-3.5 max-w-[240px]">
               <span className="inline-flex items-center gap-[3px] text-warning">
-                <svg className="inline-block shrink-0 fill-current align-middle size-[18px]" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                <svg className="inline-block shrink-0 fill-current align-middle size-[18px]" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                <svg className="inline-block shrink-0 fill-current align-middle size-[18px]" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                <svg className="inline-block shrink-0 fill-current align-middle size-[18px]" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                <svg className="inline-block shrink-0 fill-current align-middle size-[18px]" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
+                <Icon name="star" className="size-[18px]" />
+                <Icon name="star" className="size-[18px]" />
+                <Icon name="star" className="size-[18px]" />
+                <Icon name="star" className="size-[18px]" />
+                <Icon name="star" className="size-[18px]" />
               </span>
               <p className="text-[0.85rem]">
                 "Rápido, educado e resolveu na hora."
@@ -119,60 +114,46 @@ export default function Home() {
             </div>
             <Link to="/catalogo" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light">
               Ver todas{" "}
-              <svg className="inline-block shrink-0 fill-current size-5 align-middle" aria-hidden="true">
-                <use href="#icon-arrow-right" />
-              </svg>
+              <Icon name="arrow-right" className="size-5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=eletricista">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-lightning-bolt" />
-              </svg>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?categoria=Eletricista">
+              <Icon name="lightning-bolt" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Eletricista
               </span>
-            </a>
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=encanador">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-pipe-wrench" />
-              </svg>
+            </Link>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?categoria=Encanador">
+              <Icon name="pipe-wrench" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Encanador
               </span>
-            </a>
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=diarista">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-broom" />
-              </svg>
+            </Link>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?categoria=Diarista">
+              <Icon name="broom" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Diarista
               </span>
-            </a>
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=pintor">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-format-paint" />
-              </svg>
+            </Link>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?categoria=Pintor">
+              <Icon name="format-paint" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Pintor
               </span>
-            </a>
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=jardinagem">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-flower" />
-              </svg>
+            </Link>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?categoria=Jardinagem">
+              <Icon name="flower" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Jardinagem
               </span>
-            </a>
-            <a className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" href="catalogo.html?categoria=montador">
-              <svg className="inline-block shrink-0 fill-current align-middle box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" aria-hidden="true">
-                <use href="#icon-table-chair" />
-              </svg>
+            </Link>
+            <Link className="flex flex-col items-center gap-2.5 px-3 py-6 bg-surface border border-line rounded-md text-center font-semibold text-[0.9rem] transition hover:-translate-y-1 hover:shadow-md hover:border-primary" to="/catalogo?q=montador">
+              <Icon name="table-chair" className="box-content size-[26px] p-[15px] text-primary bg-primary-light rounded-full" />
               <span>
                 Montador de móveis
               </span>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -238,133 +219,32 @@ export default function Home() {
             </div>
             <div className="flex gap-2" aria-hidden="true">
               <button className="inline-block size-11 rounded-full bg-surface border border-line text-ink-secondary hover:bg-line" aria-label="Anterior" onClick={() => scrollCarousel(-240)}>
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle" aria-hidden="true">
-                  <use href="#icon-chevron-left" />
-                </svg>
+                <Icon name="chevron-left" className="size-5" />
               </button>
               <button className="inline-block size-11 rounded-full bg-surface border border-line text-ink-secondary hover:bg-line" aria-label="Próximo" onClick={() => scrollCarousel(240)}>
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle" aria-hidden="true">
-                  <use href="#icon-chevron-right" />
-                </svg>
+                <Icon name="chevron-right" className="size-5" />
               </button>
             </div>
           </div>
           <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2" ref={carouselRef}>
-            <article className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
-              <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] avatar-c1">
-                RM
-              </div>
-              <h3 className="mt-1.5 text-[1rem]">
-                Rafael Mendes
-              </h3>
-              <p className="text-ink-muted">
-                Eletricista
-              </p>
-              <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle text-warning" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                {" "}4.9{" "}
-                <span className="text-ink-muted">
-                  (212)
-                </span>
-              </div>
-              <Link to="/perfil" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
-                Ver perfil
-              </Link>
-            </article>
-            <article className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
-              <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] avatar-c2">
-                CS
-              </div>
-              <h3 className="mt-1.5 text-[1rem]">
-                Camila Santos
-              </h3>
-              <p className="text-ink-muted">
-                Diarista
-              </p>
-              <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle text-warning" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                {" "}5.0{" "}
-                <span className="text-ink-muted">
-                  (340)
-                </span>
-              </div>
-              <Link to="/perfil" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
-                Ver perfil
-              </Link>
-            </article>
-            <article className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
-              <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] avatar-c3">
-                JP
-              </div>
-              <h3 className="mt-1.5 text-[1rem]">
-                João Pereira
-              </h3>
-              <p className="text-ink-muted">
-                Encanador
-              </p>
-              <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle text-warning" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                {" "}4.7{" "}
-                <span className="text-ink-muted">
-                  (98)
-                </span>
-              </div>
-              <Link to="/perfil" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
-                Ver perfil
-              </Link>
-            </article>
-            <article className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
-              <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] avatar-c4">
-                LA
-              </div>
-              <h3 className="mt-1.5 text-[1rem]">
-                Luiza Almeida
-              </h3>
-              <p className="text-ink-muted">
-                Pintora
-              </p>
-              <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle text-warning" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                {" "}4.8{" "}
-                <span className="text-ink-muted">
-                  (76)
-                </span>
-              </div>
-              <Link to="/perfil" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
-                Ver perfil
-              </Link>
-            </article>
-            <article className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
-              <div className="inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] avatar-c5">
-                MT
-              </div>
-              <h3 className="mt-1.5 text-[1rem]">
-                Marcos Teixeira
-              </h3>
-              <p className="text-ink-muted">
-                Montador de móveis
-              </p>
-              <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
-                <svg className="inline-block shrink-0 fill-current size-5 align-middle text-warning" aria-hidden="true">
-                  <use href="#icon-star" />
-                </svg>
-                {" "}4.6{" "}
-                <span className="text-ink-muted">
-                  (54)
-                </span>
-              </div>
-              <Link to="/perfil" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
-                Ver perfil
-              </Link>
-            </article>
+            {erroDestaques && <p className="text-ink-muted">Não foi possível carregar os profissionais em destaque.</p>}
+            {!destaques && !erroDestaques && <p className="text-ink-muted">Carregando profissionais…</p>}
+            {destaques?.resultados.map((p) => (
+              <article key={p.id} className="flex-[0_0_220px] snap-start bg-surface border border-line rounded-md shadow-sm px-[18px] py-6 flex flex-col items-center text-center gap-1.5">
+                <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] ${corAvatar(p.id)}`}>
+                  {iniciais(p.nome)}
+                </div>
+                <h3 className="mt-1.5 text-[1rem]">{p.nome}</h3>
+                <p className="text-ink-muted">{p.categoria}</p>
+                <div className="inline-flex items-center gap-1.5 font-semibold text-[0.9rem]">
+                  <Icon name="star" className="size-5 text-warning" /> {p.nota.toFixed(1)}{" "}
+                  <span className="text-ink-muted">({p.avaliacoes})</span>
+                </div>
+                <Link to={`/perfil?pro=${p.id}`} className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full mt-3">
+                  Ver perfil
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -379,11 +259,9 @@ export default function Home() {
                 Cadastre-se gratuitamente, monte sua agenda e comece a receber chamados perto de você.
               </p>
             </div>
-            <Link to="/prestador" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-white text-primary-dark shadow-sm hover:bg-primary-soft hover:shadow-md shrink-0">
+            <Link to="/cadastro?tipo=prestador" className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-white text-primary-dark shadow-sm hover:bg-primary-soft hover:shadow-md shrink-0">
               Quero atender pelo ResolveAí{" "}
-              <svg className="inline-block shrink-0 fill-current size-5 align-middle" aria-hidden="true">
-                <use href="#icon-arrow-right" />
-              </svg>
+              <Icon name="arrow-right" className="size-5" />
             </Link>
           </div>
         </div>
