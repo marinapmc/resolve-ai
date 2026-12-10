@@ -31,7 +31,8 @@ export const ORDENACOES = {
 };
 
 // Filtros da tela -> parâmetros de GET /api/profissionais
-export const paramsDaBusca = (termo, f, ordenacao) => ({
+// local: { rotulo, lat?, lng? } ou null (todas as cidades)
+export const paramsDaBusca = (termo, f, ordenacao, local) => ({
   q: termo.trim(),
   categorias: f.categorias,
   precoMin: f.precoMin,
@@ -40,6 +41,9 @@ export const paramsDaBusca = (termo, f, ordenacao) => ({
   distanciaMax: f.distanciaMax,
   atendimento: f.atendimento,
   ordenacao,
+  cidade: local?.rotulo,
+  lat: local?.lat,
+  lng: local?.lng,
 });
 
 // Quantos filtros estão ativos (para mostrar o contador no botão "Filtros").

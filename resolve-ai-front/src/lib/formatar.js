@@ -2,8 +2,9 @@
 export const brl = (valor) =>
   Number(valor ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-// Formata km com vírgula: 1.8 -> "1,8 km"
-export const km = (valor) => `${Number(valor ?? 0).toFixed(1).replace(".", ",")} km`;
+// Formata km com vírgula: 1.8 -> "1,8 km". Sem valor (sem coordenadas) -> null.
+export const km = (valor) =>
+  valor === null || valor === undefined ? null : `${Number(valor).toFixed(1).replace(".", ",")} km`;
 
 // Iniciais para o avatar: "Rafael Mendes" -> "RM"
 export const iniciais = (nome = "") =>

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
 import { Aviso, Carregando, Erro } from "../components/Estado.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { api } from "../lib/api.js";
-import { brl, corAvatar, dataLonga, iniciais } from "../lib/formatar.js";
+import { brl, dataLonga } from "../lib/formatar.js";
 import {
   calcularParcelas,
   mascararCartao,
@@ -14,12 +15,10 @@ import {
   validarCartao,
 } from "../lib/pagamento.js";
 
+import { botao, card, cardSecao, input } from "../lib/ui.js";
 
-const inputCls =
-  "w-full px-3.5 py-3 border-[1.5px] rounded-sm text-[0.95rem] transition focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] bg-surface";
-const btn =
-  "inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem]";
-const card = "bg-surface border border-line rounded-md shadow-sm";
+// input sem a cor da borda (cada campo põe a sua: normal ou erro)
+const inputCls = input.replace("border-line", "");
 
 const CARTAO_VAZIO = { numero: "", nome: "", validade: "", cvv: "", parcelas: "1" };
 
@@ -64,7 +63,7 @@ export default function Checkout() {
           <section className="bg-surface border border-line rounded-md shadow-sm px-7 py-10 text-center max-w-[560px] mx-auto">
             <h1 className="mb-2">Nenhum agendamento em andamento</h1>
             <p className="mb-5 text-ink-muted">Escolha um profissional e um horário antes de ir para o pagamento.</p>
-            <Link to={proId ? `/perfil?pro=${proId}` : "/catalogo"} className={`${btn} bg-primary text-white shadow-sm hover:bg-primary-dark`}>
+            <Link to={proId ? `/perfil?pro=${proId}` : "/catalogo"} className={botao("primario")}>
               {proId ? "Voltar ao agendamento" : "Buscar profissionais"}
             </Link>
           </section>
@@ -187,12 +186,10 @@ function CheckoutForm({ profissional, config, agendamento }) {
             <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
               <div>
                 {/* RESUMO DO SERVIÇO */}
-                <section className={`${card} px-7 py-6 mb-5`}>
+                <section className={cardSecao}>
                   <h2 className="mb-4">Resumo do serviço</h2>
                   <div className="flex items-center gap-3.5 pb-[18px] mb-[18px] border-b border-line">
-                    <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-14 text-[1.1rem] ${corAvatar(profissional.id)}`}>
-                      {iniciais(profissional.nome)}
-                    </div>
+                    <Avatar nome={profissional.nome} id={profissional.id} />
                     <div className="flex-1">
                       <strong>{profissional.nome}</strong>
                       <p className="text-ink-muted text-[0.85rem]">
@@ -204,7 +201,7 @@ function CheckoutForm({ profissional, config, agendamento }) {
                     </div>
                     <Link
                       to={`/perfil?pro=${profissional.id}#agendamento`}
-                      className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] bg-transparent text-ink-secondary hover:bg-line hover:text-ink"
+                      className={botao("fantasma", { tamanho: "sm" })}
                     >
                       Alterar
                     </Link>
@@ -217,7 +214,7 @@ function CheckoutForm({ profissional, config, agendamento }) {
                 </section>
 
                 {/* FORMA DE PAGAMENTO */}
-                <section className={`${card} px-7 py-6 mb-5`}>
+                <section className={cardSecao}>
                   <h2 className="mb-4">Forma de pagamento</h2>
 
                   <div role="radiogroup" aria-label="Forma de pagamento" className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
@@ -310,7 +307,7 @@ function CheckoutForm({ profissional, config, agendamento }) {
               </div>
 
               {/* RESUMO DE CUSTOS */}
-              <aside className={`${card} p-6 xl:sticky xl:top-below-header`}>
+              <aside className={`${card} p-5 md:p-6 xl:sticky xl:top-below-header`}>
                 <h2 className="mb-4">Resumo do pedido</h2>
                 <Linha2 rotulo="Valor do serviço" valor={brl(servico)} />
                 <Linha2 rotulo="Taxa da plataforma" valor={brl(TAXA_PLATAFORMA)} />
@@ -324,7 +321,7 @@ function CheckoutForm({ profissional, config, agendamento }) {
                   type="button"
                   disabled={processando}
                   onClick={confirmar}
-                  className={`${btn} bg-accent text-white shadow-sm hover:bg-accent-dark hover:shadow-md w-full mt-4 disabled:opacity-70 disabled:cursor-wait`}
+                  className={`${botao("destaque", { largo: true })} mt-4`}
                 >
                   {processando ? "Processando pagamento…" : "Confirmar solicitação"}
                 </button>
@@ -415,7 +412,7 @@ function Confirmacao({ pedido, profissional }) {
       : `Cartão final ${pagamento.final} · ${pagamento.parcelas}x de ${brl(pedido.total / pagamento.parcelas)}`;
 
   return (
-    <section className={`${card} px-7 py-10 text-center max-w-[640px] mx-auto`} aria-live="polite">
+    <section className={`${card} px-5 py-8 md:px-7 md:py-10 text-center max-w-[640px] mx-auto`} aria-live="polite">
       <div className="size-16 rounded-full bg-success-light text-success flex items-center justify-center mx-auto mb-4">
         <Icon name="check" className="size-9" />
       </div>
@@ -438,10 +435,10 @@ function Confirmacao({ pedido, profissional }) {
       </dl>
 
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Link to="/pedidos" className={`${btn} bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md`}>
+        <Link to="/pedidos" className={botao("primario")}>
           Ver meus pedidos
         </Link>
-        <Link to="/catalogo" className={`${btn} bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light`}>
+        <Link to="/catalogo" className={botao("contorno")}>
           Buscar outro profissional
         </Link>
       </div>

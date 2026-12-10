@@ -1,5 +1,6 @@
 import { ler } from "../db/index.js";
-import { ORDENACOES, filtrarProfissionais, sugerirCategorias } from "../lib/filtrarProfissionais.js";
+import { ORDENACOES, SEM_FILTROS, filtrarProfissionais, sugerirCategorias } from "../lib/filtrarProfissionais.js";
+import { centroide, coordenadaValida, mesmaCidade } from "../lib/geo.js";
 import { resumoProfissional } from "../lib/apresentar.js";
 import { requisicaoInvalida } from "../lib/erros.js";
 
@@ -25,7 +26,19 @@ export function sugestoes(req, res) {
   res.json({ sugestoes: sugerirCategorias(ler().categorias, req.query.q ?? "") });
 }
 
+// Ponto de onde medir as distâncias:
+//  1. lat/lng enviados (localização do usuário ou centro da cidade escolhida);
+//  2. a cidade padrão do sistema, quando a busca é nela (ou não tem cidade);
+//  3. o centro dos profissionais daquela cidade.
+function origemDaBusca(db, cidade, lat, lng) {
+  const enviada = { lat, lng };
+  if (coordenadaValida(enviada)) return enviada;
+  if (!cidade || mesmaCidade(cidade, db.config.cidade)) return db.config.centro ?? null;
+  return centroide(db.profissionais.filter((p) => mesmaCidade(cidade, p.cidade)));
+}
+
 // GET /api/profissionais?q=&categorias=&precoMin=&precoMax=&notaMin=&distanciaMax=&atendimento=&ordenacao=
+//                       &cidade=São Carlos, SP&lat=&lng=
 export function buscarProfissionais(req, res) {
   const q = req.query;
   const ordenacao = q.ordenacao ?? "nota";
@@ -40,20 +53,25 @@ export function buscarProfissionais(req, res) {
     notaMin: numero(q.notaMin, "notaMin"),
     distanciaMax: numero(q.distanciaMax, "distanciaMax"),
     atendimento: lista(q.atendimento),
+    cidade: String(q.cidade ?? "").trim() || null,
   };
 
-  const resultados = filtrarProfissionais(ler().profissionais, q.q ?? "", filtros, ordenacao).map(resumoProfissional);
-  res.json({ total: resultados.length, resultados });
+  const db = ler();
+  const origem = origemDaBusca(db, filtros.cidade, numero(q.lat, "lat"), numero(q.lng, "lng"));
+  const resultados = filtrarProfissionais(db.profissionais, q.q ?? "", filtros, ordenacao, origem).map(resumoProfissional);
+  res.json({ total: resultados.length, origem, resultados });
 }
 
 // GET /api/profissionais/destaques?limite=4
 export function destaques(req, res) {
   const limite = Math.min(Math.max(Number(req.query.limite) || 4, 1), 20);
+  const db = ler();
   const resultados = filtrarProfissionais(
-    ler().profissionais.filter((p) => p.disponivel),
+    db.profissionais.filter((p) => p.disponivel),
     "",
-    { categorias: [], precoMin: null, precoMax: null, notaMin: null, distanciaMax: null, atendimento: [] },
+    SEM_FILTROS,
     "nota",
+    db.config.centro,
   )
     .slice(0, limite)
     .map(resumoProfissional);

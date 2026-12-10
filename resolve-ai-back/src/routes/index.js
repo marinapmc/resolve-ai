@@ -1,6 +1,7 @@
 import { Router } from "express";
 import auth from "./auth.js";
 import catalogo from "./catalogo.js";
+import geo from "./geo.js";
 import pedidos from "./pedidos.js";
 import prestador from "./prestador.js";
 
@@ -12,6 +13,7 @@ router.get("/health", (req, res) => {
 });
 
 router.use("/auth", auth);
+router.use("/geo", geo);
 router.use("/", catalogo);
 router.use("/pedidos", pedidos);
 router.use("/prestador", prestador);

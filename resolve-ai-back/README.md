@@ -32,13 +32,16 @@ Os erros vêm no formato `{ erro: "mensagem", campos?: { campo: "mensagem" } }`.
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
 | GET | `/health` | público | Verifica se a API está no ar |
-| POST | `/auth/cadastro` | público | `{ nome, email, senha, tipo: "cliente" \| "prestador", categoria?, bairro?, precoBase?, descricao? }` |
+| POST | `/auth/cadastro` | público | `{ nome, email, senha, tipo: "cliente" \| "prestador", categoria?, bairro?, cidade?, precoBase?, descricao? }`. O bairro e a cidade do prestador são convertidos em coordenadas. |
 | POST | `/auth/login` | público | `{ email, senha }` |
 | GET | `/auth/me` | logado | Usuário atual |
 | GET | `/categorias` | público | Categorias, plurais e tipos de atendimento |
 | GET | `/categorias/sugestoes?q=` | público | Autocomplete de profissão |
 | GET | `/pagamento/config` | público | Taxa da plataforma e máximo de parcelas |
-| GET | `/profissionais` | público | Busca. Parâmetros: `q`, `categorias` (a,b), `precoMin`, `precoMax`, `notaMin`, `distanciaMax`, `atendimento` (a,b), `ordenacao` (`nota` \| `preco` \| `distancia`) |
+| GET | `/profissionais` | público | Busca. Parâmetros: `q`, `categorias` (a,b), `precoMin`, `precoMax`, `notaMin`, `distanciaMax`, `atendimento` (a,b), `ordenacao` (`nota` \| `preco` \| `distancia`), `cidade` ("São Carlos, SP"), `lat` e `lng` (ponto de onde medir a distância). A resposta traz `origem`, o ponto usado no cálculo |
+| GET | `/geo/cidades?q=&limite=` | público | Autocomplete de cidade (municípios do IBGE) |
+| GET | `/geo/coordenadas?cidade=` ou `?q=` | público | Coordenadas de uma cidade ou endereço (Nominatim/OpenStreetMap) |
+| GET | `/geo/reverso?lat=&lng=` | público | Cidade e bairro de uma coordenada (para "usar minha localização") |
 | GET | `/profissionais/destaques?limite=` | público | Profissionais mais bem avaliados |
 | GET | `/profissionais/:id` | público | Perfil completo e as 3 avaliações mais recentes |
 | GET | `/profissionais/:id/avaliacoes?pagina=&limite=` | público | Avaliações paginadas |
@@ -58,5 +61,20 @@ Os erros vêm no formato `{ erro: "mensagem", campos?: { campo: "mensagem" } }`.
 | GET | `/prestador/agenda?inicio=&fim=` | prestador | Chamados confirmados no período (padrão: próximos 7 dias) |
 
 Status de um pedido: `aguardando`, `confirmado`, `concluido`, `cancelado` ou `recusado`.
+
+## Localização
+
+Cada profissional tem `cidade`, `lat` e `lng`, e cada pedido tem as coordenadas do endereço. A distância (`distanciaKm`) é calculada na hora, em linha reta (haversine), a partir de:
+
+1. `lat`/`lng` enviados na busca (localização do usuário ou centro da cidade escolhida);
+2. `config.centro`, quando a busca é na cidade padrão ou não informa cidade;
+3. o centro dos profissionais da cidade buscada.
+
+As consultas externas ficam em `src/services/geo.js`, com cache em memória:
+
+- [IBGE Localidades](https://servicodados.ibge.gov.br/api/docs/localidades): lista oficial de municípios, baixada uma vez;
+- [Nominatim](https://nominatim.org) (OpenStreetMap): endereço para coordenadas e o inverso. As chamadas respeitam o limite de 1 por segundo e só acontecem em ações explícitas (escolher cidade, criar pedido, cadastrar prestador).
+
+Se essas APIs estiverem fora do ar, o pedido e o cadastro são salvos sem coordenadas, e as rotas `/geo` respondem 502. Variáveis opcionais: `NOMINATIM_URL` e `GEO_USER_AGENT`.
 
 O cartão é revalidado no servidor (algoritmo de Luhn, validade e CVV). Do cartão, só os últimos 4 dígitos ficam salvos.

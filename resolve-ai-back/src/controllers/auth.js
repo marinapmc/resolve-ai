@@ -3,6 +3,7 @@ import { conferirSenha, gerarHashSenha, gerarToken } from "../lib/auth.js";
 import { usuarioPublico } from "../lib/apresentar.js";
 import { hojeISO } from "../lib/datas.js";
 import { conflito, naoAutenticado, requisicaoInvalida } from "../lib/erros.js";
+import { geocodificarSemFalhar } from "../services/geo.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,9 +13,9 @@ const respostaComToken = (usuario) => ({
 });
 
 // POST /api/auth/cadastro
-// { nome, email, senha, tipo: "cliente" | "prestador", categoria?, bairro?, precoBase?, descricao? }
-export function cadastrar(req, res) {
-  const { nome, email, senha, tipo = "cliente", categoria, bairro, precoBase, descricao } = req.body ?? {};
+// { nome, email, senha, tipo: "cliente" | "prestador", categoria?, bairro?, cidade?, precoBase?, descricao? }
+export async function cadastrar(req, res) {
+  const { nome, email, senha, tipo = "cliente", categoria, bairro, cidade, precoBase, descricao } = req.body ?? {};
   const emailNorm = String(email ?? "").trim().toLowerCase();
 
   const campos = {};
@@ -30,6 +31,10 @@ export function cadastrar(req, res) {
     if (!(Number(precoBase) > 0)) campos.precoBase = "Informe um preço base maior que zero.";
   }
   if (Object.keys(campos).length) throw requisicaoInvalida("Confira os dados do cadastro.", campos);
+
+  // Prestador: posição aproximada (bairro + cidade) para a busca por distância e o mapa.
+  const cidadePrestador = String(cidade ?? "").trim() || db.config.cidade;
+  const local = tipo === "prestador" ? await geocodificarSemFalhar(bairro.trim(), cidadePrestador) : null;
 
   const usuario = transacao((dados) => {
     if (dados.usuarios.some((u) => u.email === emailNorm)) throw conflito("Já existe uma conta com esse e-mail.");
@@ -51,12 +56,14 @@ export function cadastrar(req, res) {
         categoria,
         nota: 0,
         avaliacoes: 0,
-        distanciaKm: 0,
         bairro: bairro.trim(),
+        cidade: cidadePrestador,
+        lat: local?.lat ?? null,
+        lng: local?.lng ?? null,
         precoBase: Number(precoBase),
         atendimento: ["domicilio"],
-        descricao: String(descricao ?? "").trim() || `${categoria} em ${dados.config.cidade}.`,
-        sobre: String(descricao ?? "").trim() || `${categoria} em ${dados.config.cidade}.`,
+        descricao: String(descricao ?? "").trim() || `${categoria} em ${cidadePrestador}.`,
+        sobre: String(descricao ?? "").trim() || `${categoria} em ${cidadePrestador}.`,
         verificado: false,
         disponivel: true,
         chamadosConcluidos: 0,

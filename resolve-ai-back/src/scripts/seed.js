@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gerarHashSenha } from "../lib/auth.js";
 import { resolverDataRelativa } from "../lib/datas.js";
+import { distanciaKm } from "../lib/geo.js";
 
 const DIR_DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data");
 const SEED_PATH = path.join(DIR_DATA, "seed.json");
@@ -22,6 +23,7 @@ export function gerarBanco() {
     chamadosConcluidos: 0,
     tempoRespostaMin: 30,
     sobre: p.descricao,
+    cidade: config.cidade,
     ...p,
   }));
 
@@ -42,7 +44,7 @@ export function gerarBanco() {
     return {
       ...p,
       data,
-      distanciaKm: p.distanciaKm ?? pro.distanciaKm,
+      distanciaKm: distanciaKm(pro, p),
       valorServico,
       taxa: config.taxaPlataforma,
       total: valorServico + config.taxaPlataforma,

@@ -10,8 +10,11 @@ export const resumoProfissional = (p) => ({
   categoria: p.categoria,
   nota: p.nota,
   avaliacoes: p.avaliacoes,
-  distanciaKm: p.distanciaKm,
+  distanciaKm: p.distanciaKm ?? null,
   bairro: p.bairro,
+  cidade: p.cidade,
+  lat: p.lat ?? null,
+  lng: p.lng ?? null,
   precoBase: p.precoBase,
   atendimento: p.atendimento,
   descricao: p.descricao,
@@ -19,12 +22,12 @@ export const resumoProfissional = (p) => ({
   disponivel: p.disponivel,
 });
 
-export const detalheProfissional = (p, cidade) => ({
+export const detalheProfissional = (p, cidadePadrao) => ({
   ...resumoProfissional(p),
   sobre: p.sobre,
   chamadosConcluidos: p.chamadosConcluidos,
   tempoRespostaMin: p.tempoRespostaMin,
-  cidade,
+  cidade: p.cidade ?? cidadePadrao,
 });
 
 export const avaliacaoPublica = ({ id, autor, nota, comentario, data }) => ({ id, autor, nota, comentario, data });
@@ -41,7 +44,9 @@ const camposPedido = (p) => ({
   horario: p.horario,
   endereco: p.endereco,
   bairro: p.bairro,
-  distanciaKm: p.distanciaKm,
+  lat: p.lat ?? null,
+  lng: p.lng ?? null,
+  distanciaKm: p.distanciaKm ?? null,
   valorServico: p.valorServico,
   taxa: p.taxa,
   total: p.total,
@@ -60,8 +65,10 @@ export function pedidoParaCliente(pedido, db) {
 }
 
 // Visão do prestador: traz o cliente e o prazo para responder.
+// No detalhe vai também a localização do prestador, para o mapa do atendimento.
 export function chamadoParaPrestador(pedido, db, { detalhe = false } = {}) {
   const cliente = db.usuarios.find((u) => u.id === pedido.clienteId);
+  const pro = detalhe && db.profissionais.find((p) => p.id === pedido.profissionalId);
   const msRestantes = new Date(pedido.expiraEm).getTime() - Date.now();
   return {
     ...camposPedido(pedido),
@@ -72,6 +79,7 @@ export function chamadoParaPrestador(pedido, db, { detalhe = false } = {}) {
           ...(detalhe && { clienteDesde: cliente.clienteDesde, notaCliente: cliente.notaCliente }),
         }
       : null,
+    ...(pro && { prestador: { bairro: pro.bairro, cidade: pro.cidade, lat: pro.lat ?? null, lng: pro.lng ?? null } }),
     ...(pedido.status === "aguardando" && {
       expiraEm: pedido.expiraEm,
       minutosParaExpirar: Math.max(0, Math.ceil(msRestantes / 60_000)),

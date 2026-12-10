@@ -12,7 +12,7 @@ export default function Layout() {
   }, [pathname]);
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col [&>main]:flex-1">
       <a
         href="#main"
         className="absolute left-3 -top-[60px] bg-primary text-white px-4 py-2.5 rounded-sm z-[999] transition-[top] duration-200 focus:top-3"
@@ -22,6 +22,6 @@ export default function Layout() {
       <Header />
       <Outlet />
       <Footer />
-    </>
+    </div>
   );
 }

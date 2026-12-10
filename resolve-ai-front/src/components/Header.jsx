@@ -4,6 +4,7 @@ import Icon from "./Icon.jsx";
 import MenuUsuario from "./MenuUsuario.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { corAvatar, iniciais } from "../lib/formatar.js";
+import { botao } from "../lib/ui.js";
 
 const LINKS = [
   { to: "/", label: "Início", end: true },
@@ -17,10 +18,8 @@ const linkActive = "text-primary border-primary";
 const linkIdle =
   "text-ink-secondary border-line hover:text-primary hover:border-primary lg:border-transparent";
 
-const btnBase =
-  "inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem]";
-const btnGhost = "bg-transparent text-ink-secondary hover:bg-line hover:text-ink";
-const btnPrimary = "bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md";
+const btnGhost = botao("fantasma", { tamanho: "sm" });
+const btnPrimary = botao("primario", { tamanho: "sm" });
 
 
 export default function Header() {
@@ -78,7 +77,7 @@ export default function Header() {
 
         <nav
           id="navLinks"
-          className={`fixed top-header inset-x-0 flex flex-col items-stretch gap-0 bg-surface px-5 pt-2 pb-4 border-b border-line transition-[transform,opacity] duration-200 lg:static lg:flex-row lg:items-center lg:gap-7 lg:bg-transparent lg:p-0 lg:border-0 lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto lg:transition-none ${
+          className={`fixed top-header inset-x-0 shadow-md lg:shadow-none flex flex-col items-stretch gap-0 bg-surface px-5 pt-2 pb-4 border-b border-line transition-[transform,opacity] duration-200 lg:static lg:flex-row lg:items-center lg:gap-7 lg:bg-transparent lg:p-0 lg:border-0 lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto lg:transition-none ${
             open ? "translate-y-0 opacity-100 pointer-events-auto" : "-translate-y-2 opacity-0 pointer-events-none"
           }`}
         >
@@ -94,8 +93,8 @@ export default function Header() {
           ))}
           {isPublic && (
             <div className="flex sm:hidden gap-2.5 pt-3 mt-2 border-t border-line">
-              <Link to="/entrar" className={`${btnBase} ${btnGhost} flex-1`}>Entrar</Link>
-              <Link to="/cadastro" className={`${btnBase} ${btnPrimary} flex-1`}>Cadastrar-se</Link>
+              <Link to="/entrar" className={`${btnGhost} flex-1`}>Entrar</Link>
+              <Link to="/cadastro" className={`${btnPrimary} flex-1`}>Cadastrar-se</Link>
             </div>
           )}
         </nav>
@@ -103,8 +102,8 @@ export default function Header() {
         <div className="flex items-center gap-3">
           {isPublic ? (
             <>
-              <Link to="/entrar" className={`hidden sm:inline-flex ${btnBase} ${btnGhost}`}>Entrar</Link>
-              <Link to="/cadastro" className={`hidden sm:inline-flex ${btnBase} ${btnPrimary}`}>Cadastrar-se</Link>
+              <Link to="/entrar" className={`${btnGhost} max-sm:!hidden`}>Entrar</Link>
+              <Link to="/cadastro" className={`${btnPrimary} max-sm:!hidden`}>Cadastrar-se</Link>
             </>
           ) : usuario ? (
             <div className="relative" data-menu-usuario>

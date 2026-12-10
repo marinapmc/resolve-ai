@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
+import Pagina from "../components/Pagina.jsx";
 import { Aviso, Carregando, Erro } from "../components/Estado.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { api } from "../lib/api.js";
-import { brl, corAvatar, dataMedia, iniciais } from "../lib/formatar.js";
+import { brl, dataMedia } from "../lib/formatar.js";
+import { STATUS_PEDIDO as STATUS, botao, card, selo } from "../lib/ui.js";
 
 const ABAS = [
   ["todos", "Todos"],
@@ -14,16 +17,6 @@ const ABAS = [
   ["concluido", "Concluído"],
 ];
 
-const STATUS = {
-  aguardando: ["Aguardando", "bg-warning-light text-warning-dark"],
-  confirmado: ["Confirmado", "bg-info-light text-primary-dark"],
-  concluido: ["Concluído", "bg-success-light text-success-dark"],
-  cancelado: ["Cancelado", "bg-danger-light text-danger-dark"],
-  recusado: ["Recusado", "bg-danger-light text-danger-dark"],
-};
-
-const btnSm =
-  "inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] disabled:opacity-60";
 
 export default function Pedidos() {
   const [tab, setTab] = useState("todos");
@@ -65,17 +58,13 @@ export default function Pedidos() {
   const lista = dados ? (tab === "todos" ? dados.pedidos : dados.pedidos.filter((p) => p.status === tab)) : [];
 
   return (
-    <main id="main">
-      <div className="container pt-8 pb-16">
+    <Pagina>
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
           <div>
             <h1>Meus pedidos</h1>
             <p className="mt-1">Acompanhe o status dos seus chamados e avalie os serviços concluídos</p>
           </div>
-          <Link
-            to="/catalogo"
-            className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md"
-          >
+          <Link to="/catalogo" className={botao("primario")}>
             <Icon name="plus" className="size-5" /> Novo chamado
           </Link>
         </div>
@@ -86,7 +75,7 @@ export default function Pedidos() {
           <Carregando texto="Carregando seus pedidos…" />
         ) : (
           <div>
-            <div className="flex gap-1 min-[481px]:gap-2 border-b border-line mb-6 overflow-x-auto" role="tablist">
+            <div className="flex gap-1 min-[481px]:gap-2 border-b border-line mb-6 overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0 [scrollbar-width:none]" role="tablist">
               {ABAS.map(([valor, rotulo]) => (
                 <button
                   key={valor}
@@ -104,11 +93,11 @@ export default function Pedidos() {
 
             <div className="flex flex-col gap-3.5" role="tabpanel">
               {lista.length === 0 && (
-                <section className="bg-surface border border-line rounded-md shadow-sm p-10 text-center">
+                <section className={`${card} p-8 md:p-10 text-center`}>
                   <Icon name="clipboard-clock-outline" className="size-12 text-ink-muted mx-auto mb-3" />
                   <h3 className="mb-1.5">Nenhum pedido por aqui</h3>
                   <p className="mb-5">Quando você contratar um serviço, ele aparece nesta lista.</p>
-                  <Link to="/catalogo" className={`${btnSm} bg-primary text-white shadow-sm hover:bg-primary-dark`}>Buscar profissionais</Link>
+                  <Link to="/catalogo" className={botao("primario", { tamanho: "sm" })}>Buscar profissionais</Link>
                 </section>
               )}
 
@@ -124,8 +113,7 @@ export default function Pedidos() {
             </div>
           </div>
         )}
-      </div>
-    </main>
+    </Pagina>
   );
 }
 
@@ -134,14 +122,12 @@ function CartaoPedido({ pedido: p, ocupado, aoCancelar, aoAvaliar }) {
   const podeCancelar = p.status === "aguardando" || p.status === "confirmado";
 
   return (
-    <article className="flex flex-wrap min-[701px]:flex-nowrap items-center gap-4 bg-surface border border-line rounded-md shadow-sm px-5 py-[18px]">
-      <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-14 text-[1.1rem] ${corAvatar(p.profissional?.id)}`}>
-        {iniciais(p.profissional?.nome)}
-      </div>
+    <article className={`${card} flex flex-wrap min-[701px]:flex-nowrap items-start min-[701px]:items-center gap-4 px-4 py-4 md:px-5 md:py-[18px]`}>
+      <Avatar nome={p.profissional?.nome} id={p.profissional?.id} className="max-sm:!size-11 max-sm:!text-[0.95rem]" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2.5 flex-wrap">
           <h3 className="text-[1.02rem]">{p.titulo}</h3>
-          <span className={`inline-flex items-center gap-1.5 text-[0.78rem] font-semibold px-3 py-[5px] rounded-full before:content-[''] before:size-[7px] before:rounded-full before:bg-current ${cor}`}>
+          <span className={`${selo} before:content-[''] before:size-[7px] before:rounded-full before:bg-current ${cor}`}>
             {rotulo}
           </span>
         </div>
@@ -160,14 +146,14 @@ function CartaoPedido({ pedido: p, ocupado, aoCancelar, aoAvaliar }) {
         </p>
       </div>
       <div className="flex items-center gap-2.5 shrink-0 flex-wrap w-full justify-between pt-3 mt-1 border-t border-line min-[701px]:w-auto min-[701px]:justify-end min-[701px]:pt-0 min-[701px]:mt-0 min-[701px]:border-t-0">
-        <strong className="font-heading text-[1.05rem] min-w-[92px] text-right">{brl(p.total)}</strong>
+        <strong className="font-heading text-[1.05rem] min-[701px]:min-w-[92px] min-[701px]:text-right">{brl(p.total)}</strong>
 
         {podeCancelar && (
           <button
             type="button"
             disabled={ocupado}
             onClick={aoCancelar}
-            className={`${btnSm} bg-transparent text-danger border-[1.5px] border-danger hover:bg-danger-light`}
+            className={botao("perigo", { tamanho: "sm" })}
           >
             {ocupado ? "Cancelando…" : "Cancelar"}
           </button>

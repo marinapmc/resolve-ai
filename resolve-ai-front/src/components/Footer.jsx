@@ -20,9 +20,9 @@ const Item = ({ to, children }) => (
 
 export default function Footer() {
   return (
-    <footer className="bg-footer text-footer-text pt-12 pb-6 mt-16">
-      <div className="container grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-8">
-        <div>
+    <footer className="bg-footer text-footer-text pt-10 md:pt-12 pb-6">
+      <div className="container grid grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-x-6 gap-y-8">
+        <div className="col-span-2 lg:col-span-1">
           <Link to="/" className="flex items-center gap-2.5 font-heading font-bold text-[1.25rem] text-white mb-3">
             <Icon
               name="hammer-wrench"

@@ -3,7 +3,9 @@ import { ler, proximoId, transacao } from "../db/index.js";
 import { pedidoParaCliente } from "../lib/apresentar.js";
 import { dataHora, hojeISO, validarISODate } from "../lib/datas.js";
 import { conflito, naoEncontrado, requisicaoInvalida } from "../lib/erros.js";
+import { distanciaKm } from "../lib/geo.js";
 import { finalDoCartao, validarCartao } from "../lib/pagamento.js";
+import { geocodificarSemFalhar } from "../services/geo.js";
 import { buscarProfissional, horariosDoDia } from "./profissionais.js";
 
 export const STATUS_PEDIDO = ["aguardando", "confirmado", "concluido", "cancelado", "recusado"];
@@ -26,7 +28,7 @@ function pedidoDoCliente(db, id, usuario) {
 // POST /api/pedidos
 // { profissionalId, data, horario, endereco, bairro?, descricao, titulo?,
 //   pagamento: { metodo: "pix" | "cartao", parcelas?, cartao?: { numero, nome, validade, cvv } } }
-export function criar(req, res) {
+export async function criar(req, res) {
   const b = req.body ?? {};
   const campos = {};
 
@@ -40,6 +42,12 @@ export function criar(req, res) {
   const pagamento = b.pagamento ?? {};
   if (!["pix", "cartao"].includes(pagamento.metodo)) campos.pagamento = "Escolha Pix ou cartão.";
   if (Object.keys(campos).length) throw requisicaoInvalida("Confira os dados do pedido.", campos);
+
+  // Coordenadas do endereço para o mapa do prestador. Feito antes da transação
+  // (que é síncrona); se a API de mapas falhar, o pedido é criado sem elas.
+  const proAntes = buscarProfissional(ler(), b.profissionalId);
+  const bairro = String(b.bairro ?? "").trim() || null;
+  const local = await geocodificarSemFalhar(String(b.endereco).trim(), bairro, proAntes.cidade);
 
   const pedido = transacao((db) => {
     const pro = buscarProfissional(db, b.profissionalId);
@@ -76,8 +84,10 @@ export function criar(req, res) {
       data,
       horario: b.horario,
       endereco: b.endereco.trim(),
-      bairro: String(b.bairro ?? "").trim() || null,
-      distanciaKm: pro.distanciaKm,
+      bairro,
+      lat: local?.lat ?? null,
+      lng: local?.lng ?? null,
+      distanciaKm: distanciaKm(pro, local),
       valorServico: pro.precoBase,
       taxa: db.config.taxaPlataforma,
       total,

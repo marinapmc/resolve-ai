@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "./Icon.jsx";
+import { botao, card } from "../lib/ui.js";
 
 // Telas de "carregando" e "deu erro", reaproveitadas pelas páginas.
 
@@ -14,7 +15,7 @@ export function Carregando({ texto = "Carregando…" }) {
 
 export function Erro({ erro, aoTentarDeNovo }) {
   return (
-    <div className="bg-surface border border-line rounded-md shadow-sm px-7 py-10 text-center max-w-[560px] mx-auto" role="alert">
+    <div className={`${card} px-6 py-10 md:px-7 text-center max-w-[560px] mx-auto`} role="alert">
       <h2 className="mb-2">Algo deu errado</h2>
       <p className="mb-5 text-ink-muted">{erro?.message || "Não foi possível carregar os dados."}</p>
       <div className="flex gap-3 justify-center flex-wrap">
@@ -22,14 +23,14 @@ export function Erro({ erro, aoTentarDeNovo }) {
           <button
             type="button"
             onClick={aoTentarDeNovo}
-            className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full px-[22px] py-3 text-[0.95rem] bg-primary text-white shadow-sm hover:bg-primary-dark"
+            className={botao("primario")}
           >
             Tentar de novo
           </button>
         )}
         <Link
           to="/"
-          className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full px-[22px] py-3 text-[0.95rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light"
+          className={botao("contorno")}
         >
           Voltar ao início
         </Link>

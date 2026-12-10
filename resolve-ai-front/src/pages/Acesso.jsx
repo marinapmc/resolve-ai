@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
+import CampoCidade from "../components/CampoCidade.jsx";
 import Icon from "../components/Icon.jsx";
 import { Aviso } from "../components/Estado.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useApi } from "../hooks/useApi.js";
+import { localPadrao } from "../lib/geo.js";
+import { botao, input } from "../lib/ui.js";
 
 // Telas de login (/entrar) e cadastro (/cadastro).
 
-const inputCls =
-  "w-full px-3.5 py-3 border-[1.5px] rounded-sm text-[0.95rem] transition focus:outline-none focus:border-primary focus:shadow-[0_0_0_3px_var(--color-primary-light)] bg-surface";
-const btnPrimary =
-  "inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md w-full disabled:opacity-70 disabled:cursor-wait";
+// input sem a cor da borda (propsInput põe a normal ou a de erro)
+const inputCls = input.replace("border-line", "");
+const btnPrimary = botao("primario", { largo: true });
 
 // Para onde ir depois de entrar: o "voltar" da URL (só caminhos internos) ou a área do usuário.
 function destino(params, usuario) {
@@ -34,7 +36,7 @@ function Moldura({ titulo, subtitulo, children, rodape }) {
   return (
     <main id="main">
       <div className="container pt-10 pb-16">
-        <section className="bg-surface border border-line rounded-md shadow-sm px-7 py-8 max-w-[460px] mx-auto">
+        <section className="bg-surface border border-line rounded-md shadow-sm px-5 py-7 sm:px-7 sm:py-8 max-w-[460px] mx-auto">
           <div className="flex justify-center mb-4">
             <Icon name="hammer-wrench" className="box-content size-6 p-3 rounded-md bg-brand text-white" />
           </div>
@@ -121,6 +123,7 @@ export function Cadastro() {
     precoBase: "",
     descricao: "",
   });
+  const [cidade, setCidade] = useState(localPadrao);
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -137,7 +140,8 @@ export function Cadastro() {
     setEnviando(true);
     const { categoria, bairro, precoBase, descricao, ...base } = form;
     try {
-      const u = await cadastrar(prestador ? { ...base, categoria, bairro, precoBase: Number(precoBase), descricao } : base);
+      const dadosPrestador = { categoria, bairro, cidade: cidade?.rotulo, precoBase: Number(precoBase), descricao };
+      const u = await cadastrar(prestador ? { ...base, ...dadosPrestador } : base);
       navigate(destino(params, u), { replace: true });
     } catch (err) {
       setErro(err.message);
@@ -185,6 +189,9 @@ export function Cadastro() {
                 <option value="">Selecione…</option>
                 {(meta?.categorias ?? []).map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
+            </Campo>
+            <Campo id="cidade-cadastro" label="Cidade onde atende" erro={erros.cidade}>
+              <CampoCidade id="cidade-cadastro" valor={cidade} aoMudar={setCidade} className={`${inputCls} pl-11 border-line`} rotulo="Cidade onde atende" />
             </Campo>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
               <Campo id="bairro" label="Bairro onde atende" erro={erros.bairro}>

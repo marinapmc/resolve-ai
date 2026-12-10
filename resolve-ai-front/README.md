@@ -55,15 +55,24 @@ resolve-ai-front/
 │   └── js/tailwind.config.js (tema do Tailwind ligado às variáveis do base.css)
 └── src/
     ├── main.jsx, App.jsx     (inicialização, rotas e AuthProvider)
-    ├── components/           (Layout, Header, MenuUsuario, Footer, Icon,
-    │                          RotaProtegida, Estado: carregando, erro, aviso e estrelas)
+    ├── components/           (Layout, Header, MenuUsuario, Footer, Icon, Avatar, Trilha,
+    │   │                      Pagina, RotaProtegida, Estado: carregando, erro, aviso e estrelas)
+    │   ├── Mapa.jsx          (mapa Leaflet + OpenStreetMap: marcadores, círculos e rota)
+    │   ├── CampoCidade.jsx   (cidade com autocomplete do IBGE e "usar minha localização")
+    │   ├── ListaSugestoes.jsx (lista suspensa dos campos com autocomplete)
+    │   ├── catalogo/         (BarraBusca, PainelFiltros, CardProfissional, MapaResultados)
+    │   ├── perfil/           (CabecalhoPerfil, AreaAtendimento, Avaliacoes, FormAgendamento)
+    │   └── chamado/          (LocalAtendimento, ResumoChamado)
     ├── context/AuthContext.jsx (usuário logado: entrar, cadastrar, sair)
     ├── hooks/
     │   ├── useApi.js         (busca dados de um GET: carregando, erro, recarregar)
-    │   └── useAdiado.js      (debounce dos filtros, para não chamar a API a cada tecla)
+    │   ├── useAdiado.js      (debounce dos filtros, para não chamar a API a cada tecla)
+    │   └── useListaSugestoes.js (teclado e foco dos campos com sugestões: setas, Enter, Esc)
     ├── pages/                (uma tela por arquivo)
     └── lib/
         ├── api.js            (cliente HTTP: URL base, token JWT e erros)
+        ├── ui.js             (classes compartilhadas: botões, campos, cards e selos)
+        ├── geo.js            (GPS do navegador, cidade -> coordenadas, links de rota)
         ├── filtrarProfissionais.js (estado dos filtros e autocomplete de profissão)
         ├── pagamento.js      (máscaras e validação do cartão, parcelas)
         └── formatar.js       (moeda, distância, datas e iniciais)
@@ -77,12 +86,13 @@ resolve-ai-front/
   - uso: `<Icon name="star" className="size-5 text-warning" />`;
   - o tamanho vem das classes `size-*` do Tailwind e a cor, das classes `text-*`;
   - a tabela de nomes fica em `src/components/Icon.jsx`.
-- **Componentes:** botões, cards, badges de status, avatares e formulários são feitos com classes do Tailwind. Elas usam as cores definidas em `public/css/base.css`; para mudar uma cor, basta editar a variável lá (ex.: `bg-primary`, `text-ink-muted`, `border-line`).
+- **Componentes:** botões, cards, badges de status, avatares e formulários são feitos com classes do Tailwind, reunidas em `src/lib/ui.js` (ex.: `botao("primario", { tamanho: "sm" })`). Elas usam as cores definidas em `public/css/base.css`; para mudar uma cor, basta editar a variável lá (ex.: `bg-primary`, `text-ink-muted`, `border-line`).
 
 ## Responsividade
 
 Todas as telas foram testadas em três larguras (375px, 768px e 1440px), sem rolagem horizontal:
 
 - o menu de navegação vira hambúrguer no celular;
-- a barra de filtros do catálogo vira um painel deslizante no celular;
+- a barra de filtros do catálogo vira um painel deslizante no celular; no desktop ela acompanha a rolagem e tem rolagem própria quando é mais alta que a tela;
+- os mapas ocupam a largura toda e não capturam a rolagem da página (o zoom pela roda do mouse só liga depois de clicar no mapa);
 - as grades de categorias, resultados e indicadores se reorganizam conforme a largura da tela.

@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
+import Pagina from "../components/Pagina.jsx";
 import { Aviso, Carregando, Erro } from "../components/Estado.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { api } from "../lib/api.js";
-import { brl, corAvatar, diaDaAgenda, diaRelativo, hojeISO, iniciais, km, somarDias } from "../lib/formatar.js";
+import { brl, diaDaAgenda, diaRelativo, hojeISO, km, somarDias } from "../lib/formatar.js";
+import { botao, card } from "../lib/ui.js";
 
-const btnSm =
-  "inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-4 py-2 text-[0.85rem] disabled:opacity-60";
 
 export default function PrestadorPainel() {
   const painel = useApi("/prestador/painel");
@@ -46,20 +47,17 @@ export default function PrestadorPainel() {
     }
   };
 
-  if (painel.erro) return <main id="main"><div className="container pt-8 pb-16"><Erro erro={painel.erro} aoTentarDeNovo={painel.recarregar} /></div></main>;
-  if (!painel.dados) return <main id="main" className="container"><Carregando texto="Carregando seu painel…" /></main>;
+  if (painel.erro) return <Pagina><Erro erro={painel.erro} aoTentarDeNovo={painel.recarregar} /></Pagina>;
+  if (!painel.dados) return <Pagina><Carregando texto="Carregando seu painel…" /></Pagina>;
 
   const { prestador, resumo } = painel.dados;
   const primeiroNome = prestador.nome.split(" ")[0];
 
   return (
-    <main id="main">
-      <div className="container pt-8 pb-16">
+    <Pagina>
         <div className="flex flex-col items-start md:flex-row md:items-center justify-between gap-5 mb-6 flex-wrap">
           <div className="flex items-center gap-4">
-            <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-24 text-[1.8rem] ${corAvatar(prestador.id)}`}>
-              {iniciais(prestador.nome)}
-            </div>
+            <Avatar nome={prestador.nome} id={prestador.id} tamanho="lg" className="max-sm:!size-16 max-sm:!text-[1.3rem]" />
             <div>
               <h1 className="text-[1.6rem]">Olá, {primeiroNome}!</h1>
               <p className="text-ink-muted">
@@ -97,7 +95,7 @@ export default function PrestadorPainel() {
         <Aviso>{erroAcao}</Aviso>
 
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
-          <section className="bg-surface border border-line rounded-md shadow-sm px-7 py-6">
+          <section className={`${card} px-5 py-5 md:px-7 md:py-6`}>
             <div className="flex items-baseline justify-between gap-4 flex-wrap mb-4">
               <div>
                 <h2>Chamados pendentes</h2>
@@ -117,13 +115,11 @@ export default function PrestadorPainel() {
                   key={c.id}
                   className={`flex flex-wrap md:flex-nowrap items-center gap-4 ${i === 0 ? "pt-1" : "pt-[18px]"} pb-[18px] ${i < todos.length - 1 ? "border-b border-line" : ""}`}
                 >
-                  <div className={`inline-flex items-center justify-center rounded-full font-heading font-semibold text-white shrink-0 size-14 text-[1.1rem] ${corAvatar(c.cliente?.id)}`}>
-                    {iniciais(c.cliente?.nome)}
-                  </div>
+                  <Avatar nome={c.cliente?.nome} id={c.cliente?.id} />
                   <div className="flex-1 min-w-0">
                     <h3 className="text-[1rem] mb-0.5">{c.titulo}</h3>
                     <p className="text-ink-muted text-[0.85rem]">
-                      {c.cliente?.nome} · {km(c.distanciaKm)}{c.bairro ? ` · ${c.bairro}` : ""}
+                      {[c.cliente?.nome, km(c.distanciaKm), c.bairro].filter(Boolean).join(" · ")}
                     </p>
                     <p className="text-ink-muted text-[0.85rem]">
                       <Icon name="calendar" className="size-[15px] !align-text-bottom" /> {diaRelativo(c.data)}, {c.horario}
@@ -135,7 +131,7 @@ export default function PrestadorPainel() {
                     <div className="flex gap-2 flex-1 flex-wrap md:flex-initial md:flex-nowrap">
                       <Link
                         to={`/prestador/chamado?id=${c.id}`}
-                        className={`${btnSm} bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light max-md:flex-[1_1_100%] max-md:min-w-0`}
+                        className={`${botao("contorno", { tamanho: "sm" })} max-md:flex-1 max-md:min-w-0`}
                       >
                         Ver detalhes
                       </Link>
@@ -143,7 +139,7 @@ export default function PrestadorPainel() {
                         type="button"
                         disabled={ocupado === c.id}
                         onClick={() => aceitar(c.id)}
-                        className={`${btnSm} bg-primary text-white shadow-sm hover:bg-primary-dark hover:shadow-md max-md:flex-[1_1_100%] max-md:min-w-0`}
+                        className={`${botao("primario", { tamanho: "sm" })} max-md:flex-1 max-md:min-w-0`}
                       >
                         <Icon name="check" className="size-4" /> {ocupado === c.id ? "Aceitando…" : "Aceitar"}
                       </button>
@@ -154,7 +150,7 @@ export default function PrestadorPainel() {
             )}
           </section>
 
-          <aside className="bg-surface border border-line rounded-md shadow-sm px-7 py-6">
+          <aside className={`${card} px-5 py-5 md:px-7 md:py-6`}>
             <h2 className="mb-0.5">{agendaCompleta ? "Próximos 30 dias" : "Sua semana"}</h2>
             <p className="text-ink-muted text-[0.85rem]">Chamados já confirmados</p>
             {agenda.erro ? (
@@ -188,25 +184,24 @@ export default function PrestadorPainel() {
             <button
               type="button"
               onClick={() => setAgendaCompleta((v) => !v)}
-              className="inline-flex items-center justify-center gap-2 font-heading font-semibold rounded-full whitespace-nowrap transition active:scale-[0.98] px-[22px] py-3 text-[0.95rem] bg-transparent text-primary border-[1.5px] border-primary hover:bg-primary-light w-full"
+              className={botao("contorno", { largo: true })}
             >
               {agendaCompleta ? "Ver só esta semana" : "Ver agenda completa"}
             </button>
           </aside>
         </div>
-      </div>
-    </main>
+    </Pagina>
   );
 }
 
 function Indicador({ icone, cor, valor, rotulo }) {
   return (
-    <div className="flex items-center gap-3.5 bg-surface border border-line rounded-md shadow-sm p-[18px]">
-      <span className={`size-[46px] rounded-full flex items-center justify-center shrink-0 ${cor}`}>
+    <div className={`${card} flex items-center gap-3 p-3.5 md:gap-3.5 md:p-[18px] min-w-0`}>
+      <span className={`size-10 md:size-[46px] rounded-full flex items-center justify-center shrink-0 ${cor}`}>
         <Icon name={icone} className="size-5" />
       </span>
-      <div>
-        <strong className="block font-heading text-[1.35rem]">{valor}</strong>
+      <div className="min-w-0">
+        <strong className="block font-heading text-[1rem] min-[400px]:text-[1.1rem] md:text-[1.35rem] leading-tight">{valor}</strong>
         <p className="text-ink-muted text-[0.85rem]">{rotulo}</p>
       </div>
     </div>

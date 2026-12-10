@@ -14,7 +14,8 @@ html {
 
 body,
 h1, h2, h3, h4, h5, h6,
-p, ul, ol, figure {
+p, ul, ol, figure,
+blockquote, dl, dd {
   margin: 0;
 }
 
@@ -144,4 +145,84 @@ small {
 .icone > .bx {
   font-size: 100cqh;
   line-height: 1;
+}
+
+/* ---------- Mapas (Leaflet, src/components/Mapa.jsx) ---------- */
+/* O reset acima limita imagens a 100% da largura, o que quebra os
+   ladrilhos do mapa. */
+.mapa img {
+  max-width: none;
+}
+.mapa {
+  font-family: var(--font-body);
+}
+.leaflet-container a {
+  color: var(--color-primary);
+}
+.marcador-caixa {
+  background: none;
+  border: 0;
+}
+/* Marcador: "gota" com o texto (preço/iniciais) centralizada no ponto. */
+.marcador {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, -6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 2px 6px rgba(20, 24, 31, 0.25);
+  font: 600 0.78rem/1 var(--font-heading);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s, color 0.12s;
+}
+.marcador::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--color-primary);
+  border-bottom: 0;
+}
+.marcador:hover,
+.marcador.ativo {
+  background: var(--color-primary);
+  color: #fff;
+  transform: translate(-50%, -6px) scale(1.08);
+}
+.marcador-cliente {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+.marcador-cliente::after {
+  border-top-color: var(--color-accent);
+}
+/* Você está aqui: ponto azul pulsando */
+.marcador-voce {
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  transform: translate(-50%, 50%);
+  background: var(--color-primary);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(47, 111, 237, 0.25);
+}
+.marcador-voce::after {
+  display: none;
+}
+.marcador-voce:hover {
+  transform: translate(-50%, 50%);
 }
