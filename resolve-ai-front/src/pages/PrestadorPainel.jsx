@@ -14,7 +14,9 @@ import { botao, card } from "../lib/ui.js";
 export default function PrestadorPainel() {
   const painel = useApi("/prestador/painel");
   const pendentes = useApi("/prestador/chamados", { status: "aguardando" });
+
   const [agendaCompleta, setAgendaCompleta] = useState(false);
+  
   const hoje = hojeISO();
   const agenda = useApi("/prestador/agenda", { inicio: hoje, fim: somarDias(hoje, agendaCompleta ? 30 : 6) });
 

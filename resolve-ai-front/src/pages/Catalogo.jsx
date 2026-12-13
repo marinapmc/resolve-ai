@@ -22,6 +22,7 @@ function localDaUrl(params) {
   const lat = Number(params.get("lat"));
   const lng = Number(params.get("lng"));
   const temGps = params.has("lat") && Number.isFinite(lat) && Number.isFinite(lng);
+  
   if (cidade && temGps) return { rotulo: cidade, lat, lng, fonte: "gps" };
   if (cidade) return { rotulo: cidade, fonte: "cidade", pendente: true }; // ainda precisa ser conferida
   return localPadrao();

@@ -1,12 +1,15 @@
 import Icon from "../Icon.jsx";
 import Mapa from "../Mapa.jsx";
+
 import { cardSecao } from "../../lib/ui.js";
 
 // Região onde o profissional fica. Mostramos um círculo, não o ponto exato,
 // para não expor o endereço de ninguém.
 export default function AreaAtendimento({ pro }) {
   if (!Number.isFinite(pro.lat) || !Number.isFinite(pro.lng)) return null;
+
   const atendeEmCasa = pro.atendimento?.includes("domicilio");
+
   return (
     <section className={cardSecao} aria-labelledby="titulo-area">
       <h2 id="titulo-area" className="text-[1.25rem] mb-1">Área de atendimento</h2>

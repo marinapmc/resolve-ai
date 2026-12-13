@@ -9,10 +9,12 @@ import { botao, cardSecao } from "../../lib/ui.js";
 // "Ver todas" carrega as próximas páginas de /profissionais/:id/avaliacoes.
 export default function Avaliacoes({ pro }) {
   const [mais, setMais] = useState({ lista: [], pagina: 0, total: null, carregando: false });
+
   useEffect(() => setMais({ lista: [], pagina: 0, total: null, carregando: false }), [pro.id]);
 
   const carregar = async () => {
     setMais((m) => ({ ...m, carregando: true }));
+    
     try {
       const pagina = mais.pagina + 1;
       const r = await api(`/profissionais/${pro.id}/avaliacoes`, { params: { pagina, limite: 5 } });

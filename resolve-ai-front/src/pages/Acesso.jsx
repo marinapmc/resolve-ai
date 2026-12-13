@@ -82,6 +82,7 @@ export function Entrar() {
   };
 
   const qs = params.toString();
+
   return (
     <Moldura
       titulo="Entrar"
@@ -109,8 +110,11 @@ export function Entrar() {
 
 export function Cadastro() {
   const { usuario, cadastrar } = useAuth();
+
   const [params] = useSearchParams();
+
   const navigate = useNavigate();
+
   const { dados: meta } = useApi("/categorias");
 
   const [form, setForm] = useState({
@@ -123,6 +127,7 @@ export function Cadastro() {
     precoBase: "",
     descricao: "",
   });
+  
   const [cidade, setCidade] = useState(localPadrao);
   const [erros, setErros] = useState({});
   const [erro, setErro] = useState("");

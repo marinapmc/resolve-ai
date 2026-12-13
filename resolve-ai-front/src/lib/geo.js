@@ -12,7 +12,9 @@ export const localPadrao = () => ({ rotulo: CIDADE_PADRAO, fonte: "cidade" });
 // Texto digitado ("araraq", "ribeirao preto sp") -> cidade oficial com coordenadas.
 // Devolve null se nenhuma cidade combinar.
 export async function resolverCidade(texto) {
-  const { cidades } = await api("/geo/cidades", { params: { q: texto, limite: 1 } });
+  const { cidades } = await api("/geo/cidades", {
+    params: { q: texto, limite: 1 },
+  });
   if (!cidades.length) return null;
   return comCoordenadas(cidades[0].rotulo);
 }
@@ -21,7 +23,9 @@ export async function resolverCidade(texto) {
 // (o back calcula a distância a partir dos próprios profissionais).
 export async function comCoordenadas(rotulo) {
   try {
-    const { lat, lng } = await api("/geo/coordenadas", { params: { cidade: rotulo } });
+    const { lat, lng } = await api("/geo/coordenadas", {
+      params: { cidade: rotulo },
+    });
     return { rotulo, lat, lng, fonte: "cidade" };
   } catch {
     return { rotulo, fonte: "cidade" };
@@ -38,14 +42,26 @@ const ERROS_GPS = {
 export function minhaLocalizacao() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject(new Error("Seu navegador não oferece localização. Digite a cidade."));
+      reject(
+        new Error("Seu navegador não oferece localização. Digite a cidade."),
+      );
+
       return;
     }
+
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
-          const r = await api("/geo/reverso", { params: { lat: coords.latitude, lng: coords.longitude } });
-          resolve({ rotulo: r.cidade, bairro: r.bairro, lat: coords.latitude, lng: coords.longitude, fonte: "gps" });
+          const r = await api("/geo/reverso", {
+            params: { lat: coords.latitude, lng: coords.longitude },
+          });
+          resolve({
+            rotulo: r.cidade,
+            bairro: r.bairro,
+            lat: coords.latitude,
+            lng: coords.longitude,
+            fonte: "gps",
+          });
         } catch (e) {
           reject(e);
         }
